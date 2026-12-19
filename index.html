@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sogan — Desa Wisata</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <meta name="theme-color" content="#0f3d2b" />
+  <meta name="description" content="Membajak sawah, dolanan, rasa dapur desa, dan tradisi yang masih dijaga warga Sogan, Kulon Progo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;800&family=STIX+Two+Text:ital,wght@1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/landscape.webp" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-loading">
+
+  <!-- Preloader -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <div class="loader__logo"><span>sogan.</span></div>
+      <div class="loader__count"><span data-count>0</span>%</div>
+    </div>
+    <div class="loader__bar"><i></i></div>
+  </div>
+
+  <!-- Cursor -->
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+
+  <!-- NAV -->
+  <header class="nav" data-nav>
+    <a href="#top" class="logo logo--light" aria-label="Sogan, Desa Wisata — Beranda">
+      <span class="logo__mark">sogan.</span>
+      <span class="logo__tag">Desa Wisata</span>
+    </a>
+    <nav class="nav__seg glass" aria-label="Utama">
+      <a href="#embung" class="nav__item">Embung</a>
+      <a href="#jelajah" class="nav__item">Wisata</a>
+      <a href="#jelajah" class="nav__item">Kuliner</a>
+      <a href="#paket" class="nav__item">Paket Wisata</a>
+      <a href="#tuan-rumah" class="nav__item">Homestay</a>
+      <span class="nav__div" aria-hidden="true"></span>
+      <button class="nav__menu" type="button" data-menu-open aria-expanded="false" aria-controls="menu">
+        Semua menu <img src="assets/icon-navigation.svg" width="18" height="18" alt="" />
+      </button>
+    </nav>
+    <div class="nav__actions">
+      <div class="lang glass" role="group" aria-label="Bahasa">
+        <button type="button" class="lang__opt is-active" aria-pressed="true">ID</button>
+        <button type="button" class="lang__opt" aria-pressed="false">EN</button>
+      </div>
+      <a href="#ajakan" class="btn-arrow btn-arrow--light magnetic" data-cursor="Ayo">
+        <span>Rencanakan kunjungan</span>
+        <span class="btn-arrow__box"><img src="assets/arrow-right-light.svg" width="18" height="18" alt="" /></span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Floating nav (scrolled state) -->
+  <nav class="fnav" data-fnav aria-label="Navigasi mengapung">
+    <a href="#top" class="logo logo--light" aria-label="Sogan, Desa Wisata — Beranda">
+      <span class="logo__mark">sogan.</span>
+      <span class="logo__tag">Desa Wisata</span>
+    </a>
+    <div class="nav__seg glass">
+      <a href="#embung" class="nav__item fnav__link">Embung</a>
+      <a href="#jelajah" class="nav__item fnav__link">Wisata</a>
+      <a href="#jelajah" class="nav__item fnav__link">Kuliner</a>
+      <a href="#paket" class="nav__item fnav__link">Paket Wisata</a>
+      <a href="#tuan-rumah" class="nav__item fnav__link">Homestay</a>
+      <span class="nav__div fnav__link" aria-hidden="true"></span>
+      <button class="nav__menu" type="button" data-menu-open aria-expanded="false" aria-controls="menu">
+        Semua menu <img src="assets/icon-navigation.svg" width="18" height="18" alt="" />
+      </button>
+    </div>
+  </nav>
+
+  <!-- Fullscreen menu -->
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Semua menu" aria-hidden="true" inert>
+    <header class="menu__head">
+      <a href="#top" class="logo logo--light" aria-label="Sogan, Desa Wisata — Beranda">
+        <span class="logo__mark">sogan.</span>
+        <span class="logo__tag">Desa Wisata</span>
+      </a>
+      <div class="nav__seg glass menu__seg">
+        <a href="#embung" class="nav__item">Embung</a>
+        <a href="#jelajah" class="nav__item">Wisata</a>
+        <a href="#jelajah" class="nav__item">Kuliner</a>
+        <a href="#paket" class="nav__item">Paket Wisata</a>
+        <a href="#tuan-rumah" class="nav__item">Homestay</a>
+        <span class="nav__div" aria-hidden="true"></span>
+        <button class="menu__close" type="button" data-menu-close>Tutup <img src="assets/icon-dismiss.svg" width="18" height="18" alt="" /></button>
+      </div>
+      <div class="nav__actions">
+        <div class="lang glass" role="group" aria-label="Bahasa">
+          <button type="button" class="lang__opt is-active" aria-pressed="true">ID</button>
+          <button type="button" class="lang__opt" aria-pressed="false">EN</button>
+        </div>
+        <a href="#top" class="btn-arrow btn-arrow--light" data-to-planner>
+          <span>Rencanakan kunjungan</span>
+          <span class="btn-arrow__box"><img src="assets/arrow-right-light.svg" width="18" height="18" alt="" /></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="menu__body">
+      <ul class="menu__list" data-menu-list>
+        <li><a href="#embung" data-preview="assets/embung.webp" data-caption="Buka 06.00–18.00 · tiket Rp 5.000"><span class="menu__num">01</span><span class="menu__label">Embung</span><img class="menu__arrow" src="assets/arrow-right-gold.svg" width="28" height="28" alt="" /></a></li>
+        <li><a href="#jelajah" data-preview="assets/sawah.webp" data-caption="Sawah · budaya · dolanan"><span class="menu__num">02</span><span class="menu__label">Wisata</span><img class="menu__arrow" src="assets/arrow-right-gold.svg" width="28" height="28" alt="" /></a></li>
+        <li><a href="#jelajah" data-preview="assets/pilar-kuliner.webp" data-caption="Gudeg · cenil · empon-empon"><span class="menu__num">03</span><span class="menu__label">Kuliner</span><img class="menu__arrow" src="assets/arrow-right-gold.svg" width="28" height="28" alt="" /></a></li>
+        <li><a href="#paket" data-preview="assets/photo-pertanian.webp" data-caption="Mulai Rp 65.000 / orang"><span class="menu__num">04</span><span class="menu__label">Paket Wisata</span><img class="menu__arrow" src="assets/arrow-right-gold.svg" width="28" height="28" alt="" /></a></li>
+        <li><a href="#jelajah" data-preview="assets/pilar-produk.webp" data-caption="Suvenir · olahan UMKM"><span class="menu__num">05</span><span class="menu__label">Produk Lokal</span><img class="menu__arrow" src="assets/arrow-right-gold.svg" width="28" height="28" alt="" /></a></li>
+        <li><a href="#tuan-rumah" data-preview="assets/photo-menginap.webp" data-caption="Homestay warga · Omah Joglo"><span class="menu__num">06</span><span class="menu__label">Homestay</span><img class="menu__arrow" src="assets/arrow-right-gold.svg" width="28" height="28" alt="" /></a></li>
+        <li><a href="#tanya" data-preview="assets/landscape.webp" data-caption="Jam buka · rute · tanya jawab"><span class="menu__num">07</span><span class="menu__label">Informasi</span><img class="menu__arrow" src="assets/arrow-right-gold.svg" width="28" height="28" alt="" /></a></li>
+      </ul>
+      <aside class="menu__side">
+        <div class="menu__preview" data-menu-preview>
+          <img src="assets/pilar-kuliner.webp" alt="" class="is-on" />
+          <span class="menu__tag" data-menu-caption>Gudeg · cenil · empon-empon</span>
+        </div>
+        <div class="menu__kenali">
+          <p class="caps menu__kicker">KENALI SOGAN</p>
+          <a href="#top" class="menu__link"><span><strong>Beranda</strong><small>Halaman utama</small></span><img src="assets/arrow-right-20.svg" width="20" height="20" alt="" /></a>
+          <a href="#top" class="menu__link"><span><strong>Tentang Sogan</strong><small>Cerita desa &amp; pengelola</small></span><img src="assets/arrow-right-20.svg" width="20" height="20" alt="" /></a>
+          <a href="#" class="menu__link"><span><strong>Galeri</strong><small>86 foto · 6 video</small></span><img src="assets/arrow-right-20.svg" width="20" height="20" alt="" /></a>
+          <a href="#ajakan" class="menu__link"><span><strong>Hubungi Kami</strong><small>WhatsApp &amp; lokasi</small></span><img src="assets/arrow-right-20.svg" width="20" height="20" alt="" /></a>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="menu__bottom">
+      <div class="theme glass" role="group" aria-label="Tema">
+        <button type="button" class="theme__opt is-active" aria-pressed="true" aria-label="Mode terang"><img src="assets/icon-sunny.svg" width="20" height="20" alt="" /></button>
+        <button type="button" class="theme__opt" aria-pressed="false" aria-label="Mode gelap"><img src="assets/icon-moon.svg" width="20" height="20" alt="" /></button>
+      </div>
+      <div class="menu__contact">
+        <a href="#ajakan">WhatsApp pengelola</a>
+        <span>Wates, Kulon Progo</span>
+        <a href="#">Instagram</a>
+      </div>
+    </footer>
+  </div>
+
+  <main id="top">
+
+    <!-- HERO + TENTANG -->
+    <section class="hero" data-section="hero">
+      <div class="hero__bg" aria-hidden="true">
+        <img src="assets/landscape.webp" alt="" class="hero__img" data-hero-img />
+        <div class="hero__shade"></div>
+        <div class="hero__fade"></div>
+      </div>
+
+      <div class="hero__head">
+        <div class="eyebrow glass" data-hero-in>
+          <img src="assets/dot-hero.svg" width="6" height="6" alt="" />
+          <span>Dari Desa, Untuk Pengalaman yang Berkesan</span>
+        </div>
+        <h1 class="hero__title">
+          <span class="line"><span class="line__in" data-hero-line>Sehari Jadi</span></span>
+          <span class="line line--rot"><span class="line__in rotator" data-hero-line data-rotator aria-live="off">
+            <span class="rotator__word is-on">Warga Sogan.</span>
+            <span class="rotator__word">Petani Desa.</span>
+            <span class="rotator__word">Perajin Lokal.</span>
+            <span class="rotator__word">Pemain Dolanan.</span>
+            <span class="rotator__word">Pecinta Rasa.</span>
+          </span></span>
+        </h1>
+        <p class="hero__sub" data-hero-in>Membajak sawah, dolanan, rasa dapur desa, dan tradisi yang masih dijaga warga.</p>
+      </div>
+
+      <form class="planner" data-planner data-hero-in aria-label="Rencanakan kunjungan">
+        <label class="planner__field">
+          <img src="assets/icon-leaf-light.svg" width="20" height="20" alt="" />
+          <span class="planner__txt">
+            <strong>Mau ikut apa</strong>
+            <span data-ph="Pilih pilar atau paket">Pilih pilar atau paket</span>
+          </span>
+          <select name="apa" aria-label="Mau ikut apa">
+            <option value="">Pilih pilar atau paket</option>
+            <option>Sehari Menjadi Petani</option>
+            <option>Dolan Tradisional</option>
+            <option>Menginap &amp; Menyatu</option>
+            <option>Pertanian &amp; Perikanan</option>
+            <option>Cita Rasa Sogan</option>
+            <option>Budaya &amp; Kesenian</option>
+            <option>Kerajinan Lokal</option>
+          </select>
+        </label>
+        <span class="planner__div" aria-hidden="true"></span>
+        <label class="planner__field">
+          <img src="assets/icon-calendar.svg" width="20" height="20" alt="" />
+          <span class="planner__txt">
+            <strong>Kapan datang</strong>
+            <span data-ph="Pilih tanggal">Pilih tanggal</span>
+          </span>
+          <input type="date" name="kapan" aria-label="Kapan datang" />
+        </label>
+        <span class="planner__div" aria-hidden="true"></span>
+        <label class="planner__field">
+          <img src="assets/icon-people.svg" width="20" height="20" alt="" />
+          <span class="planner__txt">
+            <strong>Berapa orang</strong>
+            <span data-ph="Jumlah peserta">Jumlah peserta</span>
+          </span>
+          <select name="orang" aria-label="Berapa orang">
+            <option value="">Jumlah peserta</option>
+            <option>1–2 orang</option><option>3–6 orang</option><option>7–15 orang</option><option>16–40 orang</option><option>Lebih dari 40 orang</option>
+          </select>
+        </label>
+        <span class="planner__div" aria-hidden="true"></span>
+        <label class="planner__field">
+          <img src="assets/icon-bed.svg" width="20" height="20" alt="" />
+          <span class="planner__txt">
+            <strong>Menginap</strong>
+            <span data-ph="Ya atau tidak">Ya atau tidak</span>
+          </span>
+          <select name="inap" aria-label="Menginap">
+            <option value="">Ya atau tidak</option><option>Ya, menginap</option><option>Tidak, pulang hari</option>
+          </select>
+        </label>
+        <button type="submit" class="planner__go" aria-label="Kirim rencana lewat WhatsApp">
+          <img src="assets/arrow-right-light.svg" width="18" height="18" alt="" />
+        </button>
+      </form>
+
+      <div class="bento-wrap">
+        <div class="bento glass" data-bento>
+          <div class="bento__top">
+            <div class="bento__title">
+              <p class="label">Tentang Sogan</p>
+              <h2 class="h-64">
+                <span class="split-row">Desa yang <span class="inlay" data-inlay><img src="assets/inlay-janur.webp" alt="Anyaman janur" /></span></span>
+                <span class="split-row">Bisa <em>Kamu Ikuti.</em></span>
+              </h2>
+              <p class="body muted bento__lead" data-reveal>Bukan pertunjukan untuk ditonton, tapi kehidupan desa yang bisa kamu ikuti: bertani, memasak, dan bermain bersama warga.</p>
+            </div>
+            <article class="mini-card" data-rise>
+              <span class="icon-wrap"><img src="assets/icon-camera.svg" width="28" height="28" alt="" /></span>
+              <div>
+                <h3 class="h-44">Apa adanya</h3>
+                <p class="body muted">Yang tampil di sini benar-benar dikelola warga. Foto dan cerita diambil dari kegiatan nyata.</p>
+              </div>
+            </article>
+            <article class="mini-card" data-rise>
+              <span class="icon-wrap"><img src="assets/icon-leaf.svg" width="28" height="28" alt="" /></span>
+              <div>
+                <h3 class="h-44">Ikut musim</h3>
+                <p class="body muted">Kegiatan sawah dan tradisi mengikuti kalender tanam, jadi jadwalnya bisa bergeser.</p>
+              </div>
+            </article>
+          </div>
+          <div class="bento__photos">
+            <a href="#jelajah" class="photo-card photo-card--fixed" data-rise data-cursor="Lihat">
+              <img src="assets/photo-pertanian.webp" alt="" class="zoom" />
+              <h3 class="h-28">Pertanian &amp; Perikanan</h3>
+              <p class="small">Membajak, menanam, gogoh iwak.</p>
+            </a>
+            <a href="#jelajah" class="photo-card" data-rise data-cursor="Lihat">
+              <img src="assets/dapur.webp" alt="" class="zoom" />
+              <h3 class="h-28">Cita Rasa Sogan</h3>
+              <p class="small">Gudeg, cenil, jajanan pasar, dan empon-empon dari dapur warga.</p>
+            </a>
+            <a href="#tuan-rumah" class="photo-card photo-card--fixed" data-rise data-cursor="Lihat">
+              <img src="assets/photo-menginap.webp" alt="" class="zoom" />
+              <h3 class="h-28">Menginap di Desa</h3>
+              <p class="small">Homestay warga, bangun pagi di tengah sawah.</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOROTAN EMBUNG -->
+    <section class="embung" id="embung">
+      <div class="embung__panel" data-embung>
+        <div class="embung__media" aria-hidden="true">
+          <img src="assets/embung.webp" alt="" data-parallax-img />
+        </div>
+        <div class="embung__fade" aria-hidden="true"></div>
+        <div class="embung__text">
+          <div class="eyebrow eyebrow--solid" data-reveal>
+            <img src="assets/dot-embung.svg" width="6" height="6" alt="" />
+            <span>Pusat kegiatan desa</span>
+          </div>
+          <h2 class="h-88" data-split>Embung Sogan,<br /><em class="green">ruang santai warga.</em></h2>
+          <p class="body-l muted" data-reveal>Nongkrong di tepi air, jogging sore, kumpul komunitas, sampai lomba pancing tiap Minggu.</p>
+          <dl class="facts" data-stagger>
+            <div><dt>BUKA</dt><dd>06.00–18.00</dd></div>
+            <div><dt>TIKET</dt><dd>Rp <span data-countup="5000">5.000</span></dd></div>
+            <div><dt>LOMBA PANCING</dt><dd>Minggu · Rp <span data-countup="25000">25.000</span></dd></div>
+          </dl>
+          <a href="#embung" class="btn-arrow btn-arrow--dark magnetic" data-reveal data-cursor="Ayo">
+            <span>Jelajahi embung</span>
+            <span class="btn-arrow__box"><img src="assets/arrow-right-dark.svg" width="18" height="18" alt="" /></span>
+          </a>
+        </div>
+        <aside class="today" data-today>
+          <p class="today__head">HARI INI · <span data-today-date>JUMAT, 18 DES</span></p>
+          <div class="today__row"><span class="mono">06.00</span><span class="today__what">Kabut di atas air</span><span class="small muted">Gratis</span></div>
+          <div class="today__row"><span class="mono">10.00</span><span class="today__what">Area mancing dibuka</span><span class="small muted">Rp 15.000/jam</span></div>
+          <div class="today__row"><span class="mono">15.30</span><span class="today__what">Senja di gazebo</span><span class="small muted">—</span></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- JELAJAH -->
+    <section class="jelajah" id="jelajah">
+      <div class="label-section" data-line><p class="label">01 — Jelajah Sogan</p><span class="rule"></span></div>
+      <div class="jelajah__head">
+        <h2 class="h-64" data-split>Enam Pilar,<br /><em>Satu Desa yang Hidup.</em></h2>
+        <div class="controls">
+          <p class="mono counter"><span data-pilar-cur>01</span><span class="muted">/06</span></p>
+          <button type="button" class="ctrl ctrl--outline" data-pilar-prev aria-label="Sebelumnya"><img src="assets/arrow-left.svg" width="18" height="18" alt="" /></button>
+          <button type="button" class="ctrl ctrl--dark" data-pilar-next aria-label="Berikutnya"><img src="assets/arrow-right-light.svg" width="18" height="18" alt="" /></button>
+        </div>
+      </div>
+      <div class="track" data-track data-cursor="Geser">
+        <article class="pilar">
+          <div class="pilar__photo"><img src="assets/sawah.webp" alt="Petani membajak sawah dengan sapi" class="zoom" draggable="false" /></div>
+          <h3 class="h-28">Pertanian &amp; Perikanan</h3>
+          <p class="small muted">Bajak sawah · tanam · panen · gogoh iwak</p>
+        </article>
+        <article class="pilar">
+          <div class="pilar__photo"><img src="assets/pilar-kuliner.webp" alt="Hidangan dapur desa" class="zoom" draggable="false" /></div>
+          <h3 class="h-28">Cita Rasa Sogan</h3>
+          <p class="small muted">Gudeg · cenil · jajanan pasar · empon-empon</p>
+        </article>
+        <article class="pilar">
+          <div class="pilar__photo"><img src="assets/pilar-budaya.webp" alt="Kesenian tradisional" class="zoom" draggable="false" /></div>
+          <h3 class="h-28">Budaya &amp; Kesenian</h3>
+          <p class="small muted">Wiwitan · jamasan gongso · kesenian</p>
+        </article>
+        <article class="pilar">
+          <div class="pilar__photo"><img src="assets/pilar-kerajinan.webp" alt="Kerajinan anyaman" class="zoom" draggable="false" /></div>
+          <h3 class="h-28">Kerajinan Lokal</h3>
+          <p class="small muted">Anyaman janur · batik</p>
+        </article>
+        <article class="pilar">
+          <div class="pilar__photo"><img src="assets/dolanan.webp" alt="Anak-anak bermain dolanan" class="zoom" draggable="false" /></div>
+          <h3 class="h-28">Dolanan Tradisional</h3>
+          <p class="small muted">Egrang · dakon · gogoh iwak · outbound</p>
+        </article>
+        <article class="pilar">
+          <div class="pilar__photo"><img src="assets/pilar-produk.webp" alt="Produk lokal dan homestay" class="zoom" draggable="false" /></div>
+          <h3 class="h-28">Produk Lokal &amp; Homestay</h3>
+          <p class="small muted">Suvenir · olahan UMKM · homestay</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- PAKET -->
+    <section class="paket" id="paket">
+      <div class="paket__panel" data-paket>
+        <div class="paket__bgs" aria-hidden="true" data-paket-bgs></div>
+        <div class="paket__scrim" aria-hidden="true"></div>
+        <div class="paket__title">
+          <p class="label on-dark">02 — Paket wisata</p>
+          <h2 class="h-44 on-dark" data-split>Setiap Kunjungan Berbeda.<br />Pilih Paket yang <em>Cocok untukmu.</em></h2>
+          <p class="body on-dark-muted" data-reveal>Delapan paket dirancang bersama warga untuk sekolah, keluarga, rombongan, dan kantor.</p>
+        </div>
+        <div class="stage" data-stage data-cursor="Geser">
+          <div class="stage__sides" data-paket-sides></div>
+          <article class="active-card" data-active-card aria-live="polite">
+            <div class="active-card__text">
+              <div class="active-card__top">
+                <span class="badge"><img src="assets/dot-badge.svg" width="6" height="6" alt="" />Siap dipesan</span>
+                <h3 class="h-36" data-pk="title">Sehari Menjadi Petani</h3>
+                <p class="small muted" data-pk="desc">Membajak, menanam padi, mengenal panen, dan tradisi wiwitan.</p>
+              </div>
+              <div class="active-card__bottom">
+                <p class="small muted">Cocok untuk</p>
+                <p class="serif-40" data-pk="for">Sekolah &amp; rombongan</p>
+              </div>
+            </div>
+            <div class="active-card__photo" data-pk-photo>
+              <img src="assets/photo-pertanian.webp" alt="" />
+            </div>
+          </article>
+        </div>
+        <div class="paket__bottom">
+          <p class="body on-dark" data-pk="price">Paket A dari H · Rp 95.000 / orang</p>
+          <div class="paket__arrows">
+            <button type="button" class="ctrl ctrl--glass" data-pk-prev aria-label="Paket sebelumnya"><img src="assets/arrow-left-light.svg" width="18" height="18" alt="" /></button>
+            <button type="button" class="ctrl ctrl--light" data-pk-next aria-label="Paket berikutnya"><img src="assets/arrow-right-dark.svg" width="18" height="18" alt="" /></button>
+          </div>
+          <a href="#ajakan" class="link-arrow on-dark" data-cursor="Tanya">Tanya ketersediaan <img src="assets/arrow-right-white.svg" width="18" height="18" alt="" /></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- KATA MEREKA -->
+    <section class="kata" id="tuan-rumah">
+      <div class="label-section" data-line><p class="label">03 — Kata mereka</p><span class="rule"></span></div>
+      <div class="kata__head">
+        <h2 class="h-56" data-split>Sudah ke sini,<br /><em class="green">lalu balik lagi.</em></h2>
+        <div class="rating" data-reveal>
+          <div class="rating__score">
+            <span class="serif-72 green" data-countup-dec="4.8">4,8</span>
+            <span class="stars" data-stars>
+              <img src="assets/star.svg" width="20" height="20" alt="" /><img src="assets/star.svg" width="20" height="20" alt="" /><img src="assets/star.svg" width="20" height="20" alt="" /><img src="assets/star.svg" width="20" height="20" alt="" /><img src="assets/star.svg" width="20" height="20" alt="" />
+            </span>
+          </div>
+          <p class="small muted">dari 126 ulasan di Google Maps</p>
+          <a class="ulink green" href="https://maps.google.com/?q=Desa+Wisata+Sogan" target="_blank" rel="noopener">Baca semua ulasan ↗</a>
+        </div>
+      </div>
+      <div class="reviews">
+        <article class="review" data-rise data-tilt>
+          <div class="review__photo"><img src="assets/review-1.webp" alt="" class="zoom" /></div>
+          <div class="review__body">
+            <span class="stars stars--sm" aria-label="5 dari 5 bintang"><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /></span>
+            <p class="body-l">Anak-anak langsung ikut membajak dan main egrang. Pemandunya sabar, jadwal rapi dari datang sampai pulang.</p>
+            <div><p class="label-strong">Ratna Wulandari</p><p class="small muted">Guru SD · rombongan 38 orang · Nov 2026</p></div>
+            <p class="source small muted"><img src="assets/icon-location.svg" width="14" height="14" alt="" />Ulasan Google Maps</p>
+          </div>
+        </article>
+        <article class="review" data-rise data-tilt>
+          <div class="review__photo"><img src="assets/embung.webp" alt="" class="zoom" /></div>
+          <div class="review__body">
+            <span class="stars stars--sm" aria-label="5 dari 5 bintang"><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /></span>
+            <p class="body-l">Ngopi di tepi embung pas kabut belum naik. Tenang banget, cuma 10 menit dari YIA.</p>
+            <div><p class="label-strong">Kevin Halim</p><p class="small muted">Transit dari YIA · Okt 2026</p></div>
+            <p class="source small muted"><img src="assets/icon-location.svg" width="14" height="14" alt="" />Ulasan Google Maps</p>
+          </div>
+        </article>
+        <article class="review" data-rise data-tilt>
+          <div class="review__photo"><img src="assets/review-3.webp" alt="" class="zoom" /></div>
+          <div class="review__body">
+            <span class="stars stars--sm" aria-label="5 dari 5 bintang"><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /><img src="assets/star-sm.svg" width="16" height="16" alt="" /></span>
+            <p class="body-l">Nginep di Omah Joglo, sorenya main layangan bareng warga. DP lewat transfer, sisanya bayar di lokasi.</p>
+            <div><p class="label-strong">Dewi Anggraini</p><p class="small muted">Keluarga 6 orang · Sep 2026</p></div>
+            <p class="source small muted"><img src="assets/icon-location.svg" width="14" height="14" alt="" />Ulasan Google Maps</p>
+          </div>
+        </article>
+      </div>
+
+      <span class="rule rule--full" data-line></span>
+
+      <div class="hosts-row">
+        <div class="legal">
+          <h3 class="h-44" data-split>Yang menyambutmu nanti</h3>
+          <p class="body muted" data-reveal>Desa dikelola Pokdarwis Sogan Sumringah, kelompok warga Sogan sendiri. Uang tiket dan paket kembali ke warga.</p>
+          <p class="check label-strong" data-reveal><img src="assets/icon-check.svg" width="20" height="20" alt="" />Bayar ke rekening atas nama Pokdarwis</p>
+          <p class="caps muted" data-reveal>DIKELOLA RESMI OLEH</p>
+          <span class="org" data-reveal><img src="assets/icon-team.svg" width="18" height="18" alt="" />Pokdarwis Sogan Sumringah</span>
+          <span class="org" data-reveal><img src="assets/icon-gov.svg" width="18" height="18" alt="" />Pemerintah Kalurahan Sogan</span>
+        </div>
+        <div class="hosts">
+          <article class="host" data-host data-cursor="Halo">
+            <img src="assets/host-ayu.webp" alt="Ayu Rahmawati" class="zoom" />
+            <h4 class="h-28">Ayu Rahmawati</h4>
+            <p class="small">Pemandu &amp; koordinator rombongan</p>
+          </article>
+          <article class="host" data-host data-cursor="Halo">
+            <img src="assets/host-sri.webp" alt="Bu Sri Lestari" class="zoom" />
+            <h4 class="h-28">Bu Sri Lestari</h4>
+            <p class="small">Juru masak dapur desa</p>
+          </article>
+          <article class="host host--scrim" data-host data-cursor="Halo">
+            <img src="assets/host-darmo.webp" alt="Pak Darmo" class="zoom" />
+            <h4 class="h-28">Pak Darmo</h4>
+            <p class="small">Petani &amp; tuan rumah Omah Joglo</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TANYA JAWAB -->
+    <section class="faq" id="tanya">
+      <div class="faq__title">
+        <p class="label" data-reveal>04 — Tanya jawab</p>
+        <h2 class="h-56" data-split>Sebelum <em>Kamu Datang</em></h2>
+        <p class="body muted" data-reveal>Hal yang paling sering ditanyakan pengunjung ke pengelola desa.</p>
+      </div>
+      <div class="faq__body">
+        <div class="tabs" role="tablist" aria-label="Topik" data-reveal>
+          <span class="tabs__pill" data-tab-pill aria-hidden="true"></span>
+          <button role="tab" type="button" class="tab" data-tab="kunjungan" aria-selected="false">Kunjungan<img src="assets/icon-chevron.svg" width="16" height="16" alt="" /></button>
+          <button role="tab" type="button" class="tab is-active" data-tab="paket" aria-selected="true">Paket &amp; harga<img src="assets/icon-chevron.svg" width="16" height="16" alt="" /></button>
+          <button role="tab" type="button" class="tab" data-tab="inap" aria-selected="false">Menginap<img src="assets/icon-chevron.svg" width="16" height="16" alt="" /></button>
+          <button role="tab" type="button" class="tab" data-tab="rombongan" aria-selected="false">Rombongan &amp; sekolah<img src="assets/icon-chevron.svg" width="16" height="16" alt="" /></button>
+        </div>
+        <div class="accordion" data-accordion role="tabpanel"></div>
+      </div>
+    </section>
+
+    <!-- AJAKAN -->
+    <section class="ajakan" id="ajakan">
+      <div class="ajakan__bg" aria-hidden="true">
+        <img src="assets/landscape.webp" alt="" data-parallax-img />
+        <div class="ajakan__fade-top"></div>
+        <div class="ajakan__fade-bottom"></div>
+      </div>
+      <div class="stack" data-stack>
+        <div class="stack__card stack__card--l"><img src="assets/sawah.webp" alt="" /><span>Sawah</span></div>
+        <div class="stack__card stack__card--r"><img src="assets/dolanan.webp" alt="" /><span>Dolanan</span></div>
+        <div class="stack__card stack__card--c"><img src="assets/dapur.webp" alt="" /><span>Dapur</span></div>
+      </div>
+      <h2 class="h-56 center" data-split>Cerita Berikutnya<br /><em>Dimulai di Sogan.</em></h2>
+      <p class="body muted center" data-reveal>Pilih tanggal, ajak rombongan, dan biarkan warga desa menyiapkan harimu.</p>
+      <a href="#top" class="btn-arrow btn-arrow--dark magnetic" data-reveal data-cursor="Ayo" data-to-planner>
+        <span>Rencanakan kunjungan</span>
+        <span class="btn-arrow__box"><img src="assets/arrow-right-dark.svg" width="18" height="18" alt="" /></span>
+      </a>
+      <div class="ajakan__spacer" aria-hidden="true"></div>
+      <div class="social" data-reveal>
+        <p class="label-strong">Ikuti kabar desa</p>
+        <div class="social__row">
+          <a href="#" class="social__btn"><span class="sicon"><img class="sicon__blob" src="assets/blob-ig.svg" width="32" height="32" alt="" /><img class="sicon__glyph" style="--r:2deg" src="assets/glyph-ig.svg" width="32" height="32" alt="" /></span>Instagram</a>
+          <a href="#" class="social__btn"><span class="sicon"><img class="sicon__blob" src="assets/blob-wa.svg" width="32" height="32" alt="" /><img class="sicon__glyph" style="--r:4deg" src="assets/glyph-wa.svg" width="32" height="32" alt="" /></span>WhatsApp</a>
+          <a href="#" class="social__btn"><span class="sicon"><img class="sicon__blob" src="assets/blob-yt.svg" width="32" height="32" alt="" /><img class="sicon__glyph" style="--r:-3deg" src="assets/glyph-yt.svg" width="32" height="32" alt="" /></span>YouTube</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a href="#top" class="logo logo--dark" aria-label="Sogan, Desa Wisata — Beranda">
+          <span class="logo__mark">sogan.</span>
+          <span class="logo__tag">Desa Wisata</span>
+        </a>
+        <p class="small muted">Kabar musim tanam, panen, dan agenda desa dikirim lewat WhatsApp, sebulan sekali.</p>
+        <form class="optin" data-optin>
+          <label class="optin__input">
+            <img src="assets/icon-phone.svg" width="18" height="18" alt="" />
+            <input type="tel" inputmode="tel" placeholder="Nomor WhatsApp" aria-label="Nomor WhatsApp" required />
+          </label>
+          <button type="submit" class="optin__btn">Kabari saya</button>
+        </form>
+        <p class="small muted">Dengan mendaftar, kamu setuju dengan <a href="#" class="ulink accent">Kebijakan privasi</a>.</p>
+      </div>
+      <div class="footer__cols">
+        <div class="fcol fcol--120"><p class="label-strong">Jelajahi</p><a href="#embung">Embung</a><a href="#jelajah">Wisata</a><a href="#jelajah">Kuliner</a><a href="#paket">Paket Wisata</a><a href="#jelajah">Produk Lokal</a><a href="#tuan-rumah">Homestay</a></div>
+        <div class="fcol fcol--120"><p class="label-strong">Desa</p><a href="#top">Tentang Sogan</a><a href="#">Galeri</a><a href="#">Informasi</a><a href="#">Hubungi Kami</a><a href="#">Kemitraan &amp; CSR</a></div>
+        <div class="fcol fcol--140"><p class="label-strong">Bantuan</p><a href="#tanya">Tanya jawab</a><a href="#">Cara ke Sogan</a><a href="#">Kebijakan pembatalan</a></div>
+        <div class="fcol fcol--grow"><p class="label-strong">Kontak</p><a href="#">WhatsApp Pokdarwis Sogan</a><span>Desa Sogan, Wates, Kulon Progo</span><span>Setiap hari, 08.00–16.00</span></div>
+      </div>
+    </div>
+    <div class="footer__legal small muted">
+      <a href="#">Kebijakan privasi</a>
+      <span>© 2026 Desa Wisata Sogan · Dikelola Pokdarwis Sogan Sumringah</span>
+      <a href="#">Syarat &amp; ketentuan</a>
+    </div>
+    <div class="wordmark" data-wordmark aria-hidden="true">
+      <p class="wordmark__text">Desa Sogan</p>
+      <div class="wordmark__fade"></div>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# PNG mentah hasil ekspor Figma (website pakai versi .webp)
+assets/original/
+
+# konfigurasi lokal editor/agent
+.claude/
+
+.DS_Store
+Thumbs.db

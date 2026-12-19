@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="280" viewBox="0 0 1440 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect id="Mask / Fade" width="1440" height="280" fill="url(#paint0_linear_0_423)"/>
+<defs>
+<linearGradient id="paint0_linear_0_423" x1="720" y1="0" x2="720" y2="280" gradientUnits="userSpaceOnUse">
+<stop stop-opacity="0"/>
+<stop offset="0.7"/>
+<stop offset="1"/>
+</linearGradient>
+</defs>
+</svg>

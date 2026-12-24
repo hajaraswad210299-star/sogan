@@ -7,6 +7,11 @@
   const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   const fmt = (n) => Math.round(n).toLocaleString('id-ID');
 
+  // Nomor WhatsApp pengelola, format 62 tanpa spasi, contoh '6281234567890'.
+  // Selama kosong, form rencana meminta pengunjung memilih kontak sendiri.
+  const WA_NUMBER = '';
+  if (WA_NUMBER) $$('[data-wa]').forEach((a) => { a.href = `https://wa.me/${WA_NUMBER}`; a.target = '_blank'; a.rel = 'noopener'; });
+
   if (reduced) document.documentElement.classList.add('reduced');
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
@@ -218,8 +223,7 @@
       if (d.kapan) lines.push(`• Tanggal: ${new Date(d.kapan + 'T00:00').toLocaleDateString('id-ID', { dateStyle: 'full' })}`);
       if (d.orang) lines.push(`• Peserta: ${d.orang}`);
       if (d.inap) lines.push(`• Menginap: ${d.inap}`);
-      // TODO: isi nomor WhatsApp Pokdarwis, mis. https://wa.me/62812xxxxxxx?text=
-      window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      window.open(`https://wa.me/${WA_NUMBER}?text=` + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
     });
     // "Rencanakan kunjungan" in the closing section → back to planner
     $$('[data-to-planner]').forEach((b) => b.addEventListener('click', (e) => {
@@ -545,7 +549,7 @@
     const total = Math.max(1, imgs.length);
     imgs.forEach((i) => i.addEventListener('load', () => loaded++, { once: true }));
     imgs.forEach((i) => i.addEventListener('error', () => loaded++, { once: true }));
-    gsap.from('.loader__logo span', { yPercent: 110, duration: 1, ease: 'expo.out' });
+    gsap.from('.loader__logo span', { yPercent: 130, duration: 1, ease: 'expo.out' });
     const tick = gsap.to(counter, {
       v: 100, duration: 1.8, ease: 'power2.inOut',
       onUpdate: () => {

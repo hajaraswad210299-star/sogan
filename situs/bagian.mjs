@@ -40,7 +40,6 @@ const nav = (aktif) => `
     </div>
   </header>
   <nav class="fnav" data-fnav aria-label="Navigasi mengapung">
-    ${logo('light')}
     <div class="nav__seg glass">${item(aktif, 'fnav__link')}<span class="nav__div fnav__link" aria-hidden="true"></span>${tombolMenu}</div>
     <button class="fnav__burger glass" type="button" data-menu-open aria-expanded="false" aria-controls="menu" aria-label="Buka semua menu"><img src="/assets/icon-navigation.svg" width="20" height="20" alt="" /></button>
     ${rencana({ nada: 'light', kelas: 'fnav__rencana' })}

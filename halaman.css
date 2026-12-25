@@ -500,7 +500,7 @@ main > .strip-wrap:last-child { padding-bottom: 80px; }
   .nav__rencana { display: none; } .nav__burger { display: grid; }
   .fnav { left: 20px; right: 20px; gap: 8px; padding: 8px; border-radius: 20px; transform: translateY(calc(100% + 40px)); height: 64px; }
   .fnav.is-on { transform: none; } body.menu-open .fnav { transform: translateY(calc(100% + 40px)); }
-  .fnav .logo, .fnav .nav__seg { display: none; } .fnav__burger { display: grid; width: 48px; height: 48px; flex: none; }
+  .fnav .nav__seg { display: none; } .fnav__burger { display: grid; width: 48px; height: 48px; flex: none; }
   .fnav__rencana { flex: 1; justify-content: space-between; }
   .ada-bbar .fnav { display: none; }
 

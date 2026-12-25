@@ -212,8 +212,8 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 /* Floating nav — scrolled state (Figma: Nav / Floating) */
 .fnav {
   position: fixed; left: 50%; bottom: 24px; z-index: 55;
-  display: flex; align-items: center; gap: 24px;
-  padding: 8px 8px 8px 24px; border-radius: 12px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; border-radius: 16px;
   background: var(--bg-inverse);
   filter: drop-shadow(0 20px 24px #0f3d2b1f);
   transform: translate(-50%, calc(100% + 40px));
@@ -223,7 +223,7 @@ em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spa
 .fnav.is-on { transform: translate(-50%, 0); transition: transform .5s var(--ease-spring); }
 .fnav .nav__seg { display: flex; }
 @media (max-width: 760px) {
-  .fnav { gap: 16px; padding-left: 18px; bottom: 16px; }
+  .fnav { bottom: 16px; }
   .fnav .fnav__link { display: none; }
 }
 body.menu-open .fnav { transform: translate(-50%, calc(100% + 40px)); }
@@ -644,7 +644,6 @@ body.menu-open .fnav { transform: translate(-50%, calc(100% + 40px)); }
 @media (max-width: 1080px) {
   :root { --pad-x: 32px; }
   .nav .nav__seg { display: none; }
-  .fnav .fnav__link:nth-child(2), .fnav .fnav__link:nth-child(3) { display: none; }
   .planner { flex-wrap: wrap; justify-content: center; row-gap: 12px; padding: 12px 20px; }
   .planner .planner__div:nth-of-type(2) { display: none; }
   .bento__top { flex-wrap: wrap; }

@@ -320,16 +320,14 @@ body.menu-open .fnav { transform: translate(-50%, calc(100% + 40px)); }
   transition: padding .5s var(--ease-out);
 }
 .planner.has-value { padding-right: 8px; }
-.planner__field { position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 12px; padding: 2px 0; }
-.planner__field select, .planner__field input {
-  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; border: 0;
-}
-.planner__field input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.planner__field { position: relative; display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 2px 0; }
+.planner__field::before { content: ""; position: absolute; inset: -4px -12px; border-radius: 14px; background: #ffffff1a; opacity: 0; transform: scale(.96); transition: opacity .3s, transform .45s var(--ease-out); }
+.planner__field:hover::before, .planner__field.is-buka::before { opacity: 1; transform: none; }
+.planner__field > * { position: relative; }
 .planner__txt { display: flex; flex-direction: column; gap: 2px; font-size: 14px; white-space: nowrap; text-align: left; }
 .planner__txt strong { font-weight: 600; line-height: 20px; color: var(--text-on-inverse); }
 .planner__txt span { line-height: 21px; color: var(--text-on-inverse-muted); transition: color .3s; }
 .planner__field.is-set .planner__txt span { color: var(--gold-300); }
-.planner__field:hover .planner__txt strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #ffffff66; }
 .planner__div { width: 1px; height: 32px; background: var(--glass-stroke); }
 .planner__go {
   width: 0; height: 44px; border-radius: 12px; background: var(--bg-surface); display: grid; place-items: center;

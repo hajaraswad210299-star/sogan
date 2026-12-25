@@ -1,0 +1,192 @@
+Terjemahan Inggris untuk teks di dalam main.js dan halaman.js.
+Satu baris satu potongan: kiri persis seperti di skrip, kanan penggantinya. Urut dari atas ke bawah.
+Pakai ’ (bukan tanda petik lurus) untuk apostrof.
+
+# main.js
+`Tautan ${a.dataset.segera} segera dipasang.` ⇒ `The ${a.dataset.segera} link is coming soon.`
+=== 'Mode gelap') toast('Mode gelap segera hadir.') ⇒ === 'Dark mode') toast('Dark mode is coming soon.')
+let ke = '/wisata'; ⇒ let ke = '/en/wisata';
+{ ke = '/wisata/kegiatan'; ⇒ { ke = '/en/wisata/kegiatan';
+ke = '/kuliner'; ⇒ ke = '/en/kuliner';
+ke = '/homestay'; ⇒ ke = '/en/homestay';
+if (ke === '/wisata' ⇒ if (ke === '/en/wisata'
+'Nomor WhatsApp belum lengkap.' ⇒ 'That WhatsApp number looks incomplete.'
+`Halo Pokdarwis Sogan, tolong daftarkan nomor ${inp.value.trim()} untuk kabar musim tanam, panen, dan agenda desa.` ⇒ `Hello Pokdarwis Sogan, please sign up ${inp.value.trim()} for news about planting season, harvest, and village events.`
+'Tinggal kirim pesannya di WhatsApp untuk mendaftar.' ⇒ 'Just send the message on WhatsApp to sign up.'
+toLocaleDateString('id-ID' ⇒ toLocaleDateString('en-GB'
+.toFixed(1).replace('.', ',') ⇒ .toFixed(1)
+`Paket ${p.k} dari H ⇒ `Package ${p.k} of H
+'Jam berapa desa bisa dikunjungi?', 'Desa menerima tamu setiap hari pukul 08.00–16.00. Embung Sogan buka lebih panjang, 06.00–18.00.' ⇒ 'What time can we visit?', 'The village welcomes guests every day, 08.00–16.00. Embung Sogan is open longer, 06.00–18.00.'
+'Apakah harus memesan sebelum datang?' ⇒ 'Do we need to book before we come?'
+'Untuk jalan-jalan ke embung tidak perlu. Untuk paket kegiatan, kabari pengelola lewat WhatsApp dulu supaya warga bisa menyiapkan pemandu dan bahan.' ⇒ 'Not for a walk around the embung. For activity packages, message the team on WhatsApp first so the villagers can prepare a guide and materials.'
+'Bagaimana cara ke Sogan?', 'Desa Sogan ada di Wates, Kulon Progo, sekitar 10 menit dari Bandara YIA. Petunjuk arah ada di halaman ⇒ 'How do we get to Sogan?', 'Desa Sogan is in Wates, Kulon Progo, about 10 minutes from YIA airport. Directions are on the page
+#lokasi">Hubungi Kami</a> ⇒ #lokasi">Contact</a>
+'Berapa harga paketnya?', 'Paket mulai Rp 65.000 per orang, sudah termasuk pemandu dan alat. Rincian tiap paket ada di halaman ⇒ 'How much are the packages?', 'Packages start at Rp 65.000 per person, with a guide and equipment included. Details of each one are on the page
+href="/wisata">Wisata</a> ⇒ href="/wisata">Tours</a>
+'Ya, untuk paket sebaiknya pesan dulu lewat WhatsApp Pokdarwis supaya warga bisa menyiapkan kegiatan dan konsumsi.' ⇒ 'Yes, for packages it is best to book first on the Pokdarwis WhatsApp so the villagers can prepare the activities and food.'
+'Bisa pilih kegiatan sendiri di luar paket?', 'Bisa. Ceritakan kegiatan yang kamu mau, pengelola akan menyusunkan jadwal bersama warga.' ⇒ 'Can we choose our own activities outside a package?', 'Yes. Tell us what you would like to do and the team will plan it with the villagers.'
+'Bagaimana kalau jadwal tanam bergeser?', 'Kegiatan sawah mengikuti kalender tanam. Kalau bergeser, pengelola akan mengabari dan menawarkan kegiatan pengganti atau tanggal lain.' ⇒ 'What if the planting dates move?', 'Field activities follow the planting calendar. If it shifts, the team will let you know and offer another activity or another date.'
+'Ada homestay di desa?', 'Ada. Homestay dikelola langsung oleh warga, mulai Rp 175.000 per malam sudah termasuk sarapan. Lihat empat rumahnya di halaman ⇒ 'Is there a homestay in the village?', 'Yes. Homestays are run by the villagers themselves, from Rp 175.000 per night with breakfast included. See the four homes on the page
+'Bagaimana cara bayarnya?', 'DP 50% lewat transfer atau QRIS ke rekening atas nama Pokdarwis, sisanya dibayar saat check-in.' ⇒ 'How do we pay?', 'A 50% deposit by transfer or QRIS to the account in the name of Pokdarwis, and the rest at check-in.'
+'Paket apa yang cocok untuk sekolah?', 'Sehari Menjadi Petani: membajak, menanam padi, mengenal panen, dan tradisi wiwitan. Cocok untuk sekolah dan rombongan.' ⇒ 'Which package suits a school?', 'A Day as a Farmer: ploughing, planting rice, learning about the harvest, and the wiwitan tradition. Good for schools and groups.'
+'Bisa menerima rombongan besar?', 'Bisa. Rombongan sekolah berisi puluhan orang sudah sering datang. Kabari jumlah peserta agar pemandu disiapkan cukup.' ⇒ 'Can you take large groups?', 'Yes. School groups of several dozen come often. Tell us how many you are so we have enough guides.'
+
+# halaman.js: umum
+const rp = (n) => 'Rp ' + n.toLocaleString('id-ID'); ⇒ const rp = (n) => 'Rp ' + n.toLocaleString('id-ID'); const org = (n, satu = 'person', banyak = 'people') => `${n} ${+n === 1 ? satu : banyak}`; const dua = (x) => (x.asli ? `${x.nama} (${x.asli})` : x.nama);
+['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] ⇒ ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] ⇒ ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'] ⇒ ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const hpSah = (v) => /^(0|62)8\d{7,12}$/.test(v.replace(/[^\d]/g, '')); ⇒ const hpSah = (v) => /^\d{8,15}$/.test(v.replace(/[^\d]/g, ''));
+'Belum bisa menyalin. Tekan lama untuk menyalin manual.' ⇒ 'Could not copy. Press and hold to copy it yourself.'
+aria-label="Tutup" ⇒ aria-label="Close"
+
+# saringan
+`${orang} orang ${ik('tutup')}` ⇒ `${org(orang)} ${ik('tutup')}`
+`Hapus filter ${orang} orang` ⇒ `Clear the filter for ${org(orang)}`
+`${n} dari ${jumlah} paket cocok untuk ${orang ? `${orang} orang` : lab.toLowerCase()}` ⇒ `${n} of ${jumlah} packages suit ${orang ? org(orang) : lab.toLowerCase()}`
+.endsWith('cocok') ? ` untuk ${lab.toLowerCase()}` ⇒ .endsWith('match') ? ` for ${lab.toLowerCase()}`
+'Jadwal diperbarui setiap Senin', agenda: '8 agenda sampai April 2027', kalender: 'Klik tanggal untuk melihat detail', kabar: '7 berita · terbaru dulu' ⇒ 'Schedule updated every Monday', agenda: '8 events until April 2027', kalender: 'Click a date for details', kabar: '7 stories · newest first'
+
+# kalender kegiatan
+<dt>Jam</dt><dd>${a.jam} ⇒ <dt>Time</dt><dd>${a.jam}
+<dt>Tempat</dt> ⇒ <dt>Place</dt>
+<dt>Biaya</dt> ⇒ <dt>Cost</dt>
+<dt>Panitia</dt> ⇒ <dt>Organiser</dt>
+>Lihat detail ⇒ >See details
+Belum ada acara di tanggal ini. Embung tetap buka 06.00–18.00. ⇒ Nothing planned on this date yet. The embung is still open, 06.00–18.00.
+ada[0].nama.split(' ')[ada[0].ulang === 4 ? 1 : 0] ⇒ { 'lomba-pancing-mingguan': 'Fishing', 'gogoh-iwak-bareng-warga': 'Gogoh', 'latihan-gamelan-terbuka': 'Gamelan', 'festival-dolanan-tradisional': 'Festival', 'pasar-senja-festival-budaya': 'Market', 'wiwitan-massal': 'Wiwitan', 'panen-raya-bersama': 'Harvest', 'jamasan-gongso': 'Jamasan' }[ada[0].slug] || ada[0].nama.split(' ')[0]
+
+# embung
+`Minggu, ${t.getDate()} ⇒ `Sunday, ${t.getDate()}
+Halo Pokdarwis Sogan, saya mau daftar Lomba Pancing Mingguan, ${mg.textContent}.\n• Nama:  ⇒ Hello Pokdarwis Sogan, I’d like to join the Weekly Fishing Contest (Lomba Pancing Mingguan), ${mg.textContent}.\n• Name:
+
+# kalender pilih tanggal
+'Tanggal menginap' : 'Tanggal kunjungan' ⇒ 'Your stay' : 'Visit date'
+aria-label="Bulan sebelumnya" ⇒ aria-label="Previous month"
+aria-label="Bulan berikutnya" ⇒ aria-label="Next month"
+'Ada malam yang penuh di antara tanggal itu.' ⇒ 'There is a fully booked night between those dates.'
+aria-label="Kurangi" ⇒ aria-label="Fewer"
+aria-label="Tambah" ⇒ aria-label="More"
+
+# rencana kunjungan
+['pertanian', 'Pertanian & Perikanan'], ['kuliner', 'Cita Rasa Sogan'], ['budaya', 'Budaya & Kesenian'], ['kerajinan', 'Kerajinan Lokal'], ['dolanan', 'Dolanan Tradisional'] ⇒ ['pertanian', 'Farming & Fishing'], ['kuliner', 'Taste of Sogan'], ['budaya', 'Culture & Arts'], ['kerajinan', 'Local Crafts'], ['dolanan', 'Traditional Games']
+'Rencanakan kunjungan' ⇒ 'Plan your visit'
+<span class="label-strong">Mau ikut apa</span><span class="small muted">Boleh dilewati</span> ⇒ <span class="label-strong">What to do</span><span class="small muted">Optional</span>
+<span class="label-strong">Kapan datang</span> ⇒ <span class="label-strong">When</span>
+<span>Pilih tanggal</span> ⇒ <span>Pick a date</span>
+stepper('Berapa orang', 'Boleh dikira-kira', 'Belum diisi') ⇒ stepper('How many', 'A rough number is fine', 'Not set')
+<span class="label-strong">Menginap</span> ⇒ <span class="label-strong">Stay over</span>
+aria-pressed="false">Ya</button> ⇒ aria-pressed="false">Yes</button>
+aria-pressed="false">Tidak</button> ⇒ aria-pressed="false">No</button>
+>Lihat pilihan yang cocok ⇒ >See what fits
+: 'Pilih tanggal'; ⇒ : 'Pick a date';
+s.orang ? `${s.orang} orang` : 'Belum diisi' ⇒ s.orang ? org(s.orang) : 'Not set'
+
+# panel hero
+'Paket siap jalan', '8 paket, mulai Rp 65.000' ⇒ 'Ready-made packages', '8 packages, from Rp 65.000'
+'Pertanian & Perikanan', 'Membajak, menanam, gogoh iwak' ⇒ 'Farming & Fishing', 'Ploughing, planting, gogoh iwak'
+'Cita Rasa Sogan', 'Gudeg, cenil, empon-empon' ⇒ 'Taste of Sogan', 'Gudeg, cenil, empon-empon'
+'Budaya & Kesenian', 'Wiwitan, gamelan, jamasan' ⇒ 'Culture & Arts', 'Wiwitan, gamelan, jamasan'
+'Kerajinan Lokal', 'Anyaman janur, membatik' ⇒ 'Local Crafts', 'Palm-leaf weaving, batik'
+'Dolanan Tradisional', 'Egrang, dakon, outbound' ⇒ 'Traditional Games', 'Egrang, dakon, team games'
+'Ya, menginap', 'Di rumah warga, mulai Rp 175.000' ⇒ 'Yes, staying over', 'In a village home, from Rp 175.000'
+'Tidak, pulang hari', 'Datang pagi, pulang sore' ⇒ 'No, day trip', 'Come in the morning, leave by evening'
+[2, 'Berdua'], [5, 'Keluarga'], [20, 'Rombongan'], [40, 'Sekolah'], [100, 'Acara besar'] ⇒ [2, 'Couple'], [5, 'Family'], [20, 'Group'], [40, 'School'], [100, 'Big event']
+s.orang && `${s.orang} orang` ⇒ s.orang && org(s.orang)
+['Besok', besok], ['Sabtu', berikut(6, besok)], ['Minggu', berikut(0, besok)] ⇒ ['Tomorrow', besok], ['Saturday', berikut(6, besok)], ['Sunday', berikut(0, besok)]
+Boleh dikira-kira, jumlah pastinya menyusul. ⇒ A rough number is fine, you can confirm it later.
+`<b>${s.orang}</b> orang` : 'Belum diisi' ⇒ `<b>${s.orang}</b> ${s.orang === 1 ? 'person' : 'people'}` : 'Not set'
+>Hapus pilihan< ⇒ >Clear<
+
+# pesan
+teks: 'Penuh' ⇒ teks: 'Full'
+teks: '1 sesi' ⇒ teks: '1 left'
+teks: 'sisa 1' ⇒ teks: '1 left'
+`sisa ${sisa}` ⇒ `${sisa} left`
+`${kamar()} kamar × ${malam()} malam × ${rp(P.harga)}` ⇒ `${org(kamar(), 'room', 'rooms')} × ${org(malam(), 'night', 'nights')} × ${rp(P.harga)}`
+`Sewa 1 sesi ( ⇒ `1 session (
+const satuan = sesi ? 'tamu' : inap ? 'tamu' : 'orang'; ⇒ const satuan = sesi || inap ? ['guest', 'guests'] : ['person', 'people'];
+judul: 'Cek ketersediaan' ⇒ judul: 'Check availability'
+'LANGKAH 1 DARI 2', inap ? 'Cek kamar kosong' : 'Cek ketersediaan' ⇒ 'STEP 1 OF 2', inap ? 'Check for free rooms' : 'Check availability'
+<span class="label-strong">Sesi</span> ⇒ <span class="label-strong">Session</span>
+sesi ? 'Perkiraan tamu' : inap ? 'Jumlah tamu' : 'Jumlah orang' ⇒ sesi ? 'Expected guests' : inap ? 'Guests' : 'Number of people'
+`${P.min}–${P.maks} orang` ⇒ `${P.min}–${P.maks} people`
+`Maks. ${P.maks} orang` ⇒ `Up to ${P.maks} people`
+`${s.orang} ${satuan}` ⇒ org(s.orang, ...satuan)
+<span class="label-strong">Tambah kegiatan</span><span class="small muted">Boleh dilewati</span> ⇒ <span class="label-strong">Add an activity</span><span class="small muted">Optional</span>
+`+ ${rp(t.harga)} per orang` : 'Gratis' ⇒ `+ ${rp(t.harga)} per person` : 'Free'
+Sarapan sudah termasuk</p><p class="small muted">Check-in 14.00, check-out 11.00. Batal gratis sampai H-3, DP kembali penuh. ⇒ Breakfast included</p><p class="small muted">Check-in 14.00, check-out 11.00. Free cancellation until 3 days before, with a full refund of the deposit.
+Tanda “sisa” dan “Penuh” di kalender ini masih contoh. Kepastian tempat dikabari pengelola lewat WhatsApp. ⇒ “Left” and “Full” on this calendar are only examples for now. The team confirms your place on WhatsApp.
+DP 50% saat pesan</span> ⇒ 50% deposit when booking</span>
+`Lanjut ${ik('panah')}` : inap && s.tgl ? 'Pilih tanggal check-out' : 'Pilih tanggal dulu' ⇒ `Continue ${ik('panah')}` : inap && s.tgl ? 'Pick a check-out date' : 'Pick a date first'
+<small>Masuk</small> ⇒ <small>Check-in</small>
+<small>Inap</small> ⇒ <small>Stay</small>
+malam() + ' malam' ⇒ org(malam(), 'night', 'nights')
+<small>Keluar</small> ⇒ <small>Check-out</small>
+'pilih check-in lalu check-out' : sesi ? 'tanpa tanda = 2 sesi kosong' : paket ? 'angka kecil = sisa slot rombongan' : 'angka kecil = sisa tempat' ⇒ 'pick check-in, then check-out' : sesi ? 'no label = both sessions free' : paket ? 'small text = group slots left' : 'small text = places left'
+'Tempat di tanggal itu tidak cukup, pilih tanggal lain.' ⇒ 'Not enough places on that date, please pick another.'
+[[P.label, P.nama], ['Tanggal', tanggal()], [inap || sesi ? 'Tamu' : 'Jumlah', `${s.orang} orang${inap ? `, ${kamar()} kamar` : ''}`], ...(s.tambah.length ? [['Tambahan', s.tambah.map((t) => t.nama).join(', ')]] : [])] ⇒ [[P.label, dua(P)], ['Date', tanggal()], [inap || sesi ? 'Guests' : 'People', `${org(s.orang)}${inap ? `, ${org(kamar(), 'room', 'rooms')}` : ''}`], ...(s.tambah.length ? [['Extras', s.tambah.map(dua).join(', ')]] : [])]
+['DP 50% saat pesan', rp(total() / 2)] ⇒ ['50% deposit when booking', rp(total() / 2)]
+'LANGKAH 2 DARI 2', 'Data pemesan' ⇒ 'STEP 2 OF 2', 'Your details'
+<span class="label-strong">Nama</span> ⇒ <span class="label-strong">Name</span>
+placeholder="Nama lengkap" ⇒ placeholder="Full name"
+Isi nama dulu, ya. ⇒ Please enter your name.
+<span class="label-strong">Nomor WhatsApp</span> ⇒ <span class="label-strong">WhatsApp number</span>
+placeholder="08xx xxxx xxxx" ⇒ placeholder="+62 812 3456 7890"
+Nomornya kurang lengkap. Contoh: 0813 9024 6618. ⇒ That number looks incomplete. Include the country code, e.g. +62 813 9024 6618.
+DP aman, bisa kembali</p><p class="small muted">Batal paling lambat H-3, DP kembali penuh. Ganti tanggal gratis satu kali. Transfer hanya ke rekening atas nama Pokdarwis. ⇒ Your deposit is safe</p><p class="small muted">Cancel at least 3 days before for a full refund of the deposit. One free date change. Only transfer to the account in the name of Pokdarwis.
+Baca syarat &amp; ketentuan ⇒ Read the terms &amp; conditions
+<span class="small muted">Bayar pakai</span> ⇒ <span class="small muted">Pay with</span>
+Transfer bank</span> ⇒ Bank transfer</span>
+Tunai di lokasi</span> ⇒ Cash on site</span>
+>Kirim via WhatsApp ⇒ >Send on WhatsApp
+← Kembali</button><span class="small muted">Tanpa login. Kami balas dalam beberapa jam. ⇒ ← Back</button><span class="small muted">No login. We reply within a few hours.
+Dengan mengirim, kamu setuju dengan ⇒ By sending this you agree to the
+>Kebijakan privasi</a> ⇒ >Privacy policy</a>
+'Halo Pokdarwis Sogan, saya mau pesan:' ⇒ 'Hello Pokdarwis Sogan, I’d like to book:'
+`• Perkiraan total: ${rp(total())} (DP 50% ${rp(total() / 2)})`, '', `Nama: ${s.nama}`, `WhatsApp: ${s.hp}`, '', 'Apakah tempatnya masih ada?' ⇒ `• Estimated total: ${rp(total())} (50% deposit ${rp(total() / 2)})`, '', `Name: ${s.nama}`, `WhatsApp: ${s.hp}`, '', 'Is there still space?'
+Tinggal tekan kirim</h2><p class="body muted">Pesananmu sudah tertulis di WhatsApp. Tekan kirim di sana supaya sampai ke pengelola. DP ${rp(total() / 2)} dibayar setelah tempatnya kami konfirmasi. ⇒ Just press send</h2><p class="body muted">Your booking is written out in WhatsApp. Press send there so it reaches the team. The ${rp(total() / 2)} deposit is paid after we confirm your place.
+>Buka WhatsApp ⇒ >Open WhatsApp
+>Kembali ke ${P.kembali}< ⇒ >Back to ${P.kembali}<
+
+# kemitraan
+judul: 'Ajukan kemitraan' ⇒ judul: 'Propose a partnership'
+'Lengkapi dulu kolom yang bertanda.' ⇒ 'Please fill in the marked fields first.'
+Halo Pokdarwis Sogan, kami ingin mengajukan kemitraan.\n• Instansi: ${d.perusahaan}\n• PIC: ⇒ Hello Pokdarwis Sogan, we’d like to propose a partnership.\n• Organisation: ${d.perusahaan}\n• Contact person:
+\n• Bidang: ⇒ \n• Area of support:
+\n• Rencana: ⇒ \n• Plan:
+Tinggal tekan kirim</h2><p class="body muted">Pengajuanmu sudah tertulis di WhatsApp. Setelah terkirim, Tim Pokdarwis membalas dalam 2 hari kerja. ⇒ Just press send</h2><p class="body muted">Your proposal is written out in WhatsApp. Once sent, the Pokdarwis team replies within 2 working days.
+<dt>Perusahaan</dt> ⇒ <dt>Organisation</dt>
+<dt>Bidang</dt> ⇒ <dt>Area of support</dt>
+<dt>PIC</dt> ⇒ <dt>Contact person</dt>
+>Kembali ke Tentang Sogan< ⇒ >Back to About Sogan<
+
+# galeri
+`Video ${f.video} · segera diunggah` ⇒ `Video ${f.video} · coming soon`
+aria-label="Bagikan"><div ⇒ aria-label="Share"><div
+<h2 class="h-36">Bagikan</h2> ⇒ <h2 class="h-36">Share</h2>
+Salin tautan</button> ⇒ Copy link</button>
+data-s>Salin</button> ⇒ data-s>Copy</button>
+'Tautan disalin.' ⇒ 'Link copied.'
+'aria-label', 'Galeri foto' ⇒ 'aria-label', 'Photo gallery'
+data-l="bagi" aria-label="Bagikan" ⇒ data-l="bagi" aria-label="Share"
+aria-label="Foto sebelumnya" ⇒ aria-label="Previous photo"
+aria-label="Foto berikutnya" ⇒ aria-label="Next photo"
+
+# hubungi
+'WhatsApp terbuka dengan pesan yang sudah terisi, tinggal tekan kirim.' ⇒ 'WhatsApp opens with the message filled in, just press send.'
+'Isi nama dan nomor WhatsApp dulu supaya pengelola bisa membalas.' ⇒ 'Fill in your name and WhatsApp number so the team can reply.'
+'Halo Pokdarwis Sogan, saya mau tanya / reservasi.', `• Nama: ${d.nama}` ⇒ 'Hello Pokdarwis Sogan, I have a question / would like to book.', `• Name: ${d.nama}`
+`• Tanggal: ${pendek(dari(d.tanggal))}` ⇒ `• Date: ${pendek(dari(d.tanggal))}`
+`• Jumlah: ${d.orang} orang` ⇒ `• People: ${d.orang}`
+`• Mau ikut: ${d.minat}` ⇒ `• Interested in: ${d.minat}`
+'Tinggal tekan kirim di WhatsApp.' ⇒ 'Just press send in WhatsApp.'
+'Tiba di Sogan, titip koper di posko' ⇒ 'Arrive in Sogan, leave your luggage at the office'
+'Ngopi di gazebo tepi embung' ⇒ 'Coffee in the gazebo by the embung'
+'Jalan-jalan dipandu, lanjut memancing' : 'Jalan-jalan dipandu keliling embung' ⇒ 'A guided walk, then fishing' : 'A guided walk around the embung'
+'Tiba di embung, koper tetap di mobil (posko buka 08.00)' ⇒ 'Arrive at the embung, luggage stays in the car (office opens 08.00)'
+'Jalan pelan di tepi embung' ⇒ 'A slow walk by the embung'
+Berangkat ke YIA, 10 menit ⇒ Leave for YIA, 10 minutes
+Tiba di YIA, 2 jam sebelum terbang ⇒ Arrive at YIA, 2 hours before your flight
+Penerbanganmu terlalu pagi untuk mampir. Embung baru buka pukul 06.00; coba menginap semalam di homestay warga. ⇒ Your flight is too early for a stop. The embung opens at 06.00; try a night in a village homestay instead.
+'Alamat disalin.' ⇒ 'Address copied.'

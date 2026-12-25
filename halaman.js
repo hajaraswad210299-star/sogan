@@ -323,6 +323,114 @@
     $('[data-lihat]', papan).addEventListener('click', () => keHasil(s));
   };
 
+  /* ---------- Bar rencana di hero: satu panel yang berpindah mengikuti kolomnya ---------- */
+  (() => {
+    const form = $('[data-planner]');
+    if (!form) return;
+    const s = { apa: '', kapan: '', orang: 0, inap: '' };
+    const kolom = $$('[data-pf]', form), tombol = (n) => kolom.find((k) => k.dataset.pf === n);
+    const APA = [
+      ['paket', 'Paket siap jalan', '8 paket, mulai Rp 65.000', 'tanam'], ['pertanian', 'Pertanian & Perikanan', 'Membajak, menanam, gogoh iwak', 'bajak'],
+      ['kuliner', 'Cita Rasa Sogan', 'Gudeg, cenil, empon-empon', 'gudeg'], ['budaya', 'Budaya & Kesenian', 'Wiwitan, gamelan, jamasan', 'wiwitan'],
+      ['kerajinan', 'Kerajinan Lokal', 'Anyaman janur, membatik', 'janur'], ['dolanan', 'Dolanan Tradisional', 'Egrang, dakon, outbound', 'egrang'],
+    ];
+    const INAP = [['ya', 'Ya, menginap', 'Di rumah warga, mulai Rp 175.000', 'joglo'], ['tidak', 'Tidak, pulang hari', 'Datang pagi, pulang sore', 'embung']];
+    const ORANG = [[2, 'Berdua'], [5, 'Keluarga'], [20, 'Rombongan'], [40, 'Sekolah'], [100, 'Acara besar']];
+    const LEBAR = { apa: 620, kapan: 380, orang: 400, inap: 460 };
+    const nilai = { apa: () => (APA.find((x) => x[0] === s.apa) || [])[1], kapan: () => s.kapan && pendek(dari(s.kapan), false), orang: () => s.orang && `${s.orang} orang`, inap: () => (INAP.find((x) => x[0] === s.inap) || [])[1] };
+    const pop = document.createElement('div');
+    pop.className = 'planner__pop'; pop.hidden = true; pop.tabIndex = -1;
+    pop.setAttribute('role', 'dialog'); pop.dataset.lenisPrevent = '';
+    form.append(pop);
+    let kini = '', atas = false;
+
+    const tulis = () => {
+      kolom.forEach((k) => { const v = nilai[k.dataset.pf](), o = $('[data-ph]', k); o.textContent = v || o.dataset.ph; k.classList.toggle('is-set', !!v); });
+      form.classList.toggle('has-value', kolom.some((k) => k.classList.contains('is-set')));
+      const h = $('[data-hapus]', pop); if (h) h.hidden = !s[kini];
+    };
+    const kartu = (daftar, k) => `<div class="ppilih ppilih--${k}">${daftar.map(([v, t, sub, f]) => `<button type="button" data-v="${v}" aria-pressed="${s[k] === v}"><img src="/assets/foto/${f}-k.webp" alt="" /><span><b>${aman(t)}</b><small>${sub}</small></span><i>${ik('cek')}</i></button>`).join('')}</div>`;
+    const pilihKartu = (el, k, lanjut) => $$('[data-v]', el).forEach((b) => b.addEventListener('click', () => {
+      s[k] = s[k] === b.dataset.v ? '' : b.dataset.v;
+      $$('[data-v]', el).forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === s[k]));
+      tulis(); if (s[k]) terus(lanjut);
+    }));
+    // sesudah memilih, lanjut ke kolom berikutnya yang masih kosong
+    let jeda;
+    const terus = (n) => { clearTimeout(jeda); const dari2 = kini; jeda = setTimeout(() => { if (kini !== dari2) return; n && !s[n] ? buka2(n) : tutup(true); }, 320); };
+
+    const ISI = {
+      apa: (el) => { el.innerHTML = kartu(APA, 'apa'); pilihKartu(el, 'apa', 'kapan'); },
+      inap: (el) => { el.innerHTML = kartu(INAP, 'inap'); pilihKartu(el, 'inap'); },
+      kapan: (el) => {
+        const besok = tambahHari(hariIni(), 1), cepat = [['Besok', besok], ['Sabtu', berikut(6, besok)], ['Minggu', berikut(0, besok)]].filter(([, d], i, a) => a.findIndex((x) => +x[1] === +d) === i);
+        el.innerHTML = `<div class="pcepat">${cepat.map(([t, d]) => `<button type="button" data-c="${kunci(d)}"><b>${t}</b> ${d.getDate()} ${BULAN[d.getMonth()].slice(0, 3)}</button>`).join('')}</div><div class="ktgl"></div>`;
+        const isi = (d) => { s.kapan = kunci(d); tulis(); terus('orang'); };
+        kalender($('.ktgl', el), { mulai: s.kapan ? dari(s.kapan) : null, onPilih: isi });
+        $$('[data-c]', el).forEach((b) => b.addEventListener('click', () => { isi(dari(b.dataset.c)); $$('[data-c]', el).forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
+      },
+      orang: (el) => {
+        el.innerHTML = `<div class="stepper stepper--besar"><button type="button" data-ubah="-1" aria-label="Kurangi">${ik('kurang')}</button><output aria-live="polite"></output><button type="button" data-ubah="1" aria-label="Tambah">${ik('tambah')}</button></div><div class="pilih pilih--orang">${ORANG.map(([n, t]) => `<button type="button" data-n="${n}">${t} <small>${n}</small></button>`).join('')}</div><p class="small muted">Boleh dikira-kira, jumlah pastinya menyusul.</p>`;
+        const set = (n) => { s.orang = Math.max(0, Math.min(200, n)); $('output', el).innerHTML = s.orang ? `<b>${s.orang}</b> orang` : 'Belum diisi'; $$('[data-n]', el).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.n === s.orang)); tulis(); };
+        pasangStepper(el, (n) => set(s.orang + n));
+        $$('[data-n]', el).forEach((b) => b.addEventListener('click', () => { set(+b.dataset.n); terus('inap'); }));
+        set(s.orang);
+      },
+    };
+
+    const letak = (n) => {
+      const r = form.getBoundingClientRect(), k = tombol(n).getBoundingClientRect(), l = Math.min(LEBAR[n], r.width);
+      return { width: l, left: Math.max(0, Math.min(r.width - l, k.left - r.left - 20)) - form.clientLeft };
+    };
+    const buka2 = (n, fokus = true) => {
+      if (kini === n) return;
+      const baru = !kini, tinggi0 = pop.offsetHeight;
+      kini = n; clearTimeout(jeda);
+      kolom.forEach((k) => { const on = k.dataset.pf === n; k.classList.toggle('is-buka', on); k.setAttribute('aria-expanded', on); });
+      const judul = $('strong', tombol(n)).textContent;
+      pop.setAttribute('aria-label', judul);
+      pop.innerHTML = `<div class="planner__isi"><div class="planner__kepala"><p class="label-strong">${judul}</p><button type="button" class="tautan" data-hapus hidden>Hapus pilihan</button></div><div data-badan></div></div>`;
+      const badan = $('[data-badan]', pop), p = letak(n);
+      pop.hidden = false; form.classList.add('is-buka');
+      if (baru) { const r = form.getBoundingClientRect(); atas = innerHeight - r.bottom < 470 && r.top > innerHeight - r.bottom; pop.classList.toggle('is-atas', atas); }
+      ISI[n](badan); tulis();
+      $('[data-hapus]', pop).addEventListener('click', () => { s[n] = n === 'orang' ? 0 : ''; ISI[n](badan); tulis(); pop.focus({ preventScroll: true }); });
+      if (gerak) {
+        gsap.killTweensOf(pop);
+        gsap.set(pop, { height: 'auto', width: p.width });
+        if (baru) { gsap.set(pop, { left: p.left }); gsap.fromTo(pop, { opacity: 0, y: atas ? 18 : -18, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'expo.out' }); }
+        else { const t = pop.offsetHeight; gsap.set(pop, { opacity: 1, y: 0, scale: 1 }); gsap.fromTo(pop, { height: tinggi0 }, { height: t, left: p.left, duration: 0.55, ease: 'expo.out', onComplete: () => { pop.style.height = 'auto'; } }); }
+        gsap.from($$('.ppilih > *, .pcepat > *, .ktgl > *, .stepper, .pilih > *, p.small', badan), { y: 14, opacity: 0, duration: 0.5, stagger: 0.03, delay: 0.05, ease: 'expo.out', clearProps: 'transform,opacity' });
+      } else Object.assign(pop.style, { left: p.left + 'px', width: p.width + 'px' });
+      if (fokus) ($('[aria-pressed="true"]', badan) || (n === 'kapan' ? pop : $('button', badan))).focus({ preventScroll: true });
+    };
+    const tutup = (fokus) => {
+      if (!kini) return;
+      const k = tombol(kini); kini = ''; clearTimeout(jeda);
+      kolom.forEach((x) => { x.classList.remove('is-buka'); x.setAttribute('aria-expanded', 'false'); });
+      if (fokus) k.focus({ preventScroll: true });
+      const beres = () => { if (kini) return; pop.hidden = true; form.classList.remove('is-buka'); };
+      if (gerak) gsap.to(pop, { opacity: 0, y: atas ? 10 : -10, scale: 0.98, duration: 0.22, ease: 'power2.in', onComplete: beres }); else beres();
+    };
+    kolom.forEach((k) => k.addEventListener('click', () => (kini === k.dataset.pf ? tutup() : buka2(k.dataset.pf))));
+    document.addEventListener('pointerdown', (e) => { if (kini && !form.contains(e.target)) tutup(); });
+    form.addEventListener('focusout', (e) => { if (kini && e.relatedTarget && !form.contains(e.relatedTarget)) tutup(); });
+    form.addEventListener('keydown', (e) => {
+      if (!kini) return;
+      if (e.key === 'Escape') { e.stopPropagation(); tutup(true); return; }
+      const arah = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      const grup = arah && e.target.closest('.ppilih, .pcepat, .pilih, .ktgl__grid');
+      if (!grup) return;
+      const b = $$('button:not([disabled])', grup), langkah = (grup.matches('.ktgl__grid') && /Up|Down/.test(e.key)) ? 7 : grup.matches('.ppilih--apa') && /Up|Down/.test(e.key) ? 2 : 1;
+      const t = b[b.indexOf(e.target) + arah * langkah];
+      e.preventDefault(); t && t.focus({ preventScroll: true });
+    });
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) tutup(); }).observe(form);
+    window.addEventListener('resize', () => { if (kini) { const p = letak(kini); Object.assign(pop.style, { left: p.left + 'px', width: p.width + 'px' }); } });
+    form.addEventListener('submit', (e) => { e.preventDefault(); keHasil({ apa: s.apa, tanggal: s.kapan, orang: s.orang || '', inap: s.inap }); });
+    window.Sogan.bukaPlanner = (n) => buka2(n);
+  })();
+
   /* ---------- Pesan & cek ketersediaan ---------- */
   // Belum ada sistem stok: sisa tempat di bawah ini contoh, kepastiannya lewat WhatsApp.
   const acak = (t) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
@@ -334,7 +442,7 @@
     const s = { orang: batas(+r.orang || (inap ? 2 : sesi ? 50 : P.min > 1 ? P.min : 2)), tgl: null, keluar: null, tambah: [], sesi: 0, nama: '', hp: '' };
     const status = (d) => {
       if (P.musim && !P.musim.includes(d.getMonth() + 1)) return { mati: true, teks: '' };
-      const a = acak(P.nama + kunci(d));
+      const a = acak((P.asli || P.nama) + kunci(d));
       if (a < 0.08) return { mati: true, penuh: true, teks: 'Penuh' };
       if (inap) return null;
       if (sesi) return a < 0.26 ? { sedikit: true, teks: '1 sesi' } : null;

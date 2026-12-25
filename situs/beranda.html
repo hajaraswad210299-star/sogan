@@ -25,54 +25,25 @@
       </div>
 
       <form class="planner" data-planner data-hero-in aria-label="Rencanakan kunjungan">
-        <label class="planner__field">
+        <button type="button" class="planner__field" data-pf="apa" aria-haspopup="dialog" aria-expanded="false">
           <img src="/assets/icon-leaf-light.svg" width="20" height="20" alt="" />
-          <span class="planner__txt">
-            <strong>Mau ikut apa</strong>
-            <span data-ph="Pilih pilar atau paket">Pilih pilar atau paket</span>
-          </span>
-          <select name="apa" aria-label="Mau ikut apa">
-            <option value="">Pilih pilar atau paket</option>
-            <option value="paket">Paket siap jalan</option>
-            <option value="pertanian">Pertanian &amp; Perikanan</option>
-            <option value="kuliner">Cita Rasa Sogan</option>
-            <option value="budaya">Budaya &amp; Kesenian</option>
-            <option value="kerajinan">Kerajinan Lokal</option>
-            <option value="dolanan">Dolanan Tradisional</option>
-          </select>
-        </label>
+          <span class="planner__txt"><strong>Mau ikut apa</strong><span data-ph="Pilih pilar atau paket">Pilih pilar atau paket</span></span>
+        </button>
         <span class="planner__div" aria-hidden="true"></span>
-        <label class="planner__field">
+        <button type="button" class="planner__field" data-pf="kapan" aria-haspopup="dialog" aria-expanded="false">
           <img src="/assets/icon-calendar.svg" width="20" height="20" alt="" />
-          <span class="planner__txt">
-            <strong>Kapan datang</strong>
-            <span data-ph="Pilih tanggal">Pilih tanggal</span>
-          </span>
-          <input type="date" name="kapan" aria-label="Kapan datang" />
-        </label>
+          <span class="planner__txt"><strong>Kapan datang</strong><span data-ph="Pilih tanggal">Pilih tanggal</span></span>
+        </button>
         <span class="planner__div" aria-hidden="true"></span>
-        <label class="planner__field">
+        <button type="button" class="planner__field" data-pf="orang" aria-haspopup="dialog" aria-expanded="false">
           <img src="/assets/icon-people.svg" width="20" height="20" alt="" />
-          <span class="planner__txt">
-            <strong>Berapa orang</strong>
-            <span data-ph="Jumlah peserta">Jumlah peserta</span>
-          </span>
-          <select name="orang" aria-label="Berapa orang">
-            <option value="">Jumlah peserta</option>
-            <option value="2">1–2 orang</option><option value="6">3–6 orang</option><option value="15">7–15 orang</option><option value="40">16–40 orang</option><option value="100">41–100 orang</option><option value="150">101–150 orang</option>
-          </select>
-        </label>
+          <span class="planner__txt"><strong>Berapa orang</strong><span data-ph="Jumlah peserta">Jumlah peserta</span></span>
+        </button>
         <span class="planner__div" aria-hidden="true"></span>
-        <label class="planner__field">
+        <button type="button" class="planner__field" data-pf="inap" aria-haspopup="dialog" aria-expanded="false">
           <img src="/assets/icon-bed.svg" width="20" height="20" alt="" />
-          <span class="planner__txt">
-            <strong>Menginap</strong>
-            <span data-ph="Ya atau tidak">Ya atau tidak</span>
-          </span>
-          <select name="inap" aria-label="Menginap">
-            <option value="">Ya atau tidak</option><option value="ya">Ya, menginap</option><option value="tidak">Tidak, pulang hari</option>
-          </select>
-        </label>
+          <span class="planner__txt"><strong>Menginap</strong><span data-ph="Ya atau tidak">Ya atau tidak</span></span>
+        </button>
         <button type="submit" class="planner__go" aria-label="Lihat pilihan yang cocok">
           <img src="/assets/arrow-right-light.svg" width="18" height="18" alt="" />
         </button>

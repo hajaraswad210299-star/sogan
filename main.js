@@ -152,11 +152,10 @@
     if (b.getAttribute('aria-label') === 'Mode gelap') toast('Mode gelap segera hadir.');
   }));
 
-  /* ---------- Language toggle (visual) ---------- */
-  $$('.lang__opt').forEach((b) => b.addEventListener('click', () => {
-    const v = b.textContent.trim();
-    $$('.lang__opt').forEach((o) => { const on = o.textContent.trim() === v; o.classList.toggle('is-active', on); o.setAttribute('aria-pressed', on); });
-    if (b.textContent.trim() === 'EN') toast('English version is coming soon.');
+  /* ---------- Bahasa: tautan ke halaman yang sama dalam bahasa lain, saringan yang sedang dipakai ikut ---------- */
+  $$('.lang__opt').forEach((a) => a.addEventListener('click', (e) => {
+    if (a.hasAttribute('aria-current')) { e.preventDefault(); return; }
+    a.search = location.search;
   }));
 
   /* ---------- Floating nav: appears once the hero is out of view,
@@ -220,43 +219,13 @@
     try { sessionStorage.setItem('sogan-rencana', JSON.stringify({ tanggal, orang, inap })); } catch { /* mode privat */ }
     pindah(ke + (q.toString() ? '?' + q : ''));
   };
-  (() => {
-    const form = $('[data-planner]');
-    if (!form) return;
-    const fields = $$('.planner__field', form);
-    const tgl = $('input[type="date"]', form);
-    tgl.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    const update = () => {
-      let any = false;
-      fields.forEach((f) => {
-        const ctl = $('select, input', f);
-        const out = $('[data-ph]', f);
-        let v = ctl.value;
-        if (v && ctl.type === 'date') v = new Date(v + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
-        else if (v) v = ctl.selectedOptions[0].textContent;
-        out.textContent = v || out.dataset.ph;
-        f.classList.toggle('is-set', !!v);
-        any = any || !!v;
-      });
-      form.classList.toggle('has-value', any);
-    };
-    form.addEventListener('change', update);
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const d = Object.fromEntries(new FormData(form));
-      keHasil({ apa: d.apa, tanggal: d.kapan, orang: d.orang, inap: d.inap });
-    });
-  })();
   $$('[data-to-planner]').forEach((b) => b.addEventListener('click', (e) => {
     e.preventDefault();
     closeMenu();
     const form = $('[data-planner]');
     if (!form || window.innerWidth <= 760) { window.Sogan.bukaRencana && window.Sogan.bukaRencana(b); return; }
     scrollTo(0, { offset: 0 });
-    setTimeout(() => {
-      $('select, input', form).focus({ preventScroll: true });
-      if (hasGsap && !reduced) gsap.fromTo(form, { scale: 1 }, { scale: 1.04, duration: 0.25, yoyo: true, repeat: 1, ease: 'power2.out' });
-    }, window.scrollY > 200 ? 1300 : 50);
+    setTimeout(() => window.Sogan.bukaPlanner && window.Sogan.bukaPlanner('apa'), window.scrollY > 200 ? 1300 : 50);
   }));
 
   /* ---------- Opt-in: pendaftaran dikirim pengunjung sendiri lewat WhatsApp ---------- */
@@ -484,7 +453,7 @@
         <div class="acc${i === 0 ? ' is-open' : ''}">
           <button class="acc__q" type="button" aria-expanded="${i === 0}" aria-controls="acc-${key}-${i}">
             <span>${q}</span>
-            <span class="acc__icon"><img class="i-add" src="assets/icon-add.svg" width="20" height="20" alt="" /><img class="i-sub" src="assets/icon-subtract.svg" width="20" height="20" alt="" /></span>
+            <span class="acc__icon"><img class="i-add" src="/assets/icon-add.svg" width="20" height="20" alt="" /><img class="i-sub" src="/assets/icon-subtract.svg" width="20" height="20" alt="" /></span>
           </button>
           <div class="acc__a" id="acc-${key}-${i}" role="region"><div><p>${a}</p></div></div>
         </div>`).join('');

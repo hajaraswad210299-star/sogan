@@ -25,7 +25,7 @@ const KENALI = [
 ]
 const logo = (nada) => `<a href="/" class="logo logo--${nada}" aria-label="Sogan, Desa Wisata — Beranda"><span class="logo__mark">sogan.</span><span class="logo__tag">Desa Wisata</span></a>`
 const item = (aktif, kelas = '') => NAV.map(([k, t]) => `<a href="/${k}" class="nav__item ${kelas}${aktif === k ? ' is-active' : ''}"${aktif === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')
-const bahasa = `<div class="lang glass" role="group" aria-label="Bahasa"><button type="button" class="lang__opt is-active" aria-pressed="true">ID</button><button type="button" class="lang__opt" aria-pressed="false">EN</button></div>`
+const bahasa = `<div class="lang glass" role="group" aria-label="Bahasa"><a class="lang__opt" href="{{url-id}}" lang="id" hreflang="id" aria-label="Bahasa Indonesia">ID</a><a class="lang__opt" href="{{url-en}}" lang="en" hreflang="en" aria-label="English">EN</a></div>`
 const tombolMenu = `<button class="nav__menu" type="button" data-menu-open aria-expanded="false" aria-controls="menu">Semua menu <img src="/assets/icon-navigation.svg" width="18" height="18" alt="" /></button>`
 export const panah = (teks, { nada = 'dark', tag = 'a', attr = '', kelas = '', cursor = 'Ayo' } = {}) =>
   `<${tag} class="btn-arrow btn-arrow--${nada} ${kelas}" ${attr} data-cursor="${cursor}"><span>${teks}</span><span class="btn-arrow__box"><img src="/assets/arrow-right-${nada === 'dark' ? 'dark' : 'light'}.svg" width="18" height="18" alt="" /></span></${tag}>`
@@ -123,12 +123,14 @@ export const halaman = ({ judul, desc, aktif, isi, beranda = false, kaki = true,
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     n = (performance.getEntriesByType('navigation')[0] || {}).type;
     p = s && Date.now() - s.t < 20000;
-    if (!p && (n === 'back_forward' || (n === 'reload' && location.pathname !== '/'))) return;
+    if (!p && (n === 'back_forward' || (n === 'reload' && ['/', '/en', '/en/'].indexOf(location.pathname) < 0))) return;
     d.classList.add('muat');
     if (p) { d.classList.add('pindah'); window.soganDari = s.v; }
     setTimeout(function () { d.classList.remove('muat', 'pindah'); }, 12000);
   })(document.documentElement);
   </script>
+  <link rel="alternate" hreflang="id" href="https://sogan.vercel.app{{url-id}}" />
+  <link rel="alternate" hreflang="en" href="https://sogan.vercel.app{{url-en}}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;800&family=STIX+Two+Text:ital,wght@1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />

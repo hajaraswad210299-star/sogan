@@ -1,9 +1,4 @@
 /* Sogan — halaman dalam, laci, galeri, formulir. Dimuat setelah styles.css. */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: lepas .25s ease both; }
-::view-transition-new(root) { animation: masuk .45s var(--ease-out) both; }
-@keyframes lepas { to { opacity: 0; } }
-@keyframes masuk { from { opacity: 0; } }
 
 [hidden] { display: none !important; }
 .ik { width: 20px; height: 20px; flex: none; display: block; fill: currentColor; color: inherit; }
@@ -606,7 +601,6 @@ main > .strip-wrap:last-child { padding-bottom: 80px; }
   .optin { width: 100%; } .optin__btn { width: 100%; }
   .toast { width: max-content; max-width: calc(100vw - 40px); text-align: center; }
 }
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 .e404 .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-300); }
 @media (max-width: 760px) {
   .hal-embung .phero { height: 600px; }

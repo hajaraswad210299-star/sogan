@@ -9,7 +9,9 @@
 
   // Nomor WhatsApp pengelola diatur di situs/data.mjs (NOMOR_WA).
   const waUrl = (teks) => `https://wa.me/${document.documentElement.dataset.nomorWa || ''}?text=${encodeURIComponent(teks)}`;
-  const loaderEl = $('.loader');
+  const akar = document.documentElement;
+  const layar = $('.loader');
+  const loaderEl = akar.classList.contains('muat') ? layar : null; // layar "sogan." sedang menutup halaman ini
 
   if (reduced) document.documentElement.classList.add('reduced');
   if (loaderEl) {
@@ -216,7 +218,7 @@
     else if (!apa && inap === 'ya') ke = '/homestay';
     if (ke === '/wisata' && orang) q.set('orang', orang);
     try { sessionStorage.setItem('sogan-rencana', JSON.stringify({ tanggal, orang, inap })); } catch { /* mode privat */ }
-    location.href = ke + (q.toString() ? '?' + q : '');
+    pindah(ke + (q.toString() ? '?' + q : ''));
   };
   (() => {
     const form = $('[data-planner]');
@@ -435,7 +437,7 @@
     const stage = $('[data-stage]');
     let sx = null, digeser = false;
     stage.addEventListener('pointerdown', (e) => { sx = e.clientX; });
-    card.addEventListener('click', () => { if (!digeser) location.href = P[active].href; });
+    card.addEventListener('click', () => { if (!digeser) pindah(P[active].href); });
     window.addEventListener('pointerup', (e) => {
       if (sx === null) return;
       const dx = e.clientX - sx; sx = null;
@@ -554,18 +556,70 @@
 
   /* ================= GSAP motion ================= */
   const finishLoading = () => {
-    document.body.classList.remove('is-loading');
-    lenis && lenis.start();
+    akar.classList.remove('muat', 'pindah');
+    if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+    if (lenis && !document.body.classList.contains('is-locked')) lenis.start();
     if (loaderEl && location.hash.length > 1 && $(location.hash)) setTimeout(() => scrollTo($(location.hash), { duration: 1 }), 80);
     try { sessionStorage.setItem('sogan-sudah', '1'); } catch { /* mode privat */ }
   };
   let sudah = false;
   try { sudah = sessionStorage.getItem('sogan-sudah') === '1'; } catch { /* mode privat */ }
 
-  window.Sogan = { $, $$, toast, lenis, scrollTo, waUrl, keHasil, reduced, hasGsap, finePointer, gerak: hasGsap && !reduced, fmt };
+  /* ---------- Pindah halaman: layar "sogan." naik menutup, hitungannya dilanjutkan halaman berikutnya ---------- */
+  const hitung = { v: 0 };
+  const tulisHitung = () => { $('[data-count]', layar).textContent = Math.round(hitung.v); $('.loader__bar i', layar).style.transform = `scaleX(${hitung.v / 100})`; };
+  let berangkat = null, batalT;
+  function pindah(ke) {
+    const u = new URL(ke, location.href);
+    if (!hasGsap || reduced || (u.pathname === location.pathname && u.search === location.search)) { location.href = u.href; return; }
+    if (berangkat) return;
+    lenis && lenis.stop();
+    hitung.v = 0; tulisHitung();
+    layar.classList.add('is-keluar');
+    berangkat = gsap.timeline()
+      .fromTo(layar, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.65, ease: 'expo.inOut' }, 0)
+      .set('.loader__inner', { y: 0, opacity: 1 }, 0)
+      .fromTo('.loader__logo span', { yPercent: 130, y: 0 }, { yPercent: 0, y: 0, duration: 0.65, ease: 'expo.out' }, 0.22)
+      .to(hitung, { v: 40, duration: 0.5, ease: 'power2.out', onUpdate: tulisHitung }, 0.25)
+      .add(() => { location.href = u.href; batalT = setTimeout(batalPindah, 12000); }, 0.78)
+      .to(hitung, { v: 85, duration: 8, ease: 'power2.out', onUpdate: tulisHitung }, 0.8);
+  }
+  function batalPindah() {
+    if (!berangkat) return;
+    clearTimeout(batalT); berangkat.kill(); berangkat = null;
+    layar.classList.remove('is-keluar');
+    closeMenu();
+    if (lenis && !document.body.classList.contains('is-locked')) lenis.start();
+  }
+  window.addEventListener('pagehide', () => { if (berangkat) try { sessionStorage.setItem('sogan-pindah', JSON.stringify({ t: Date.now(), v: hitung.v })); } catch { /* mode privat */ } });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { try { sessionStorage.removeItem('sogan-pindah'); } catch { /* mode privat */ } batalPindah(); } });
+  // tautan ke halaman lain di situs ini saja; tab baru, berkas, dan /admin dibiarkan apa adanya
+  const tujuan = (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download') || a.hasAttribute('data-to-planner') || a.getAttribute('href').startsWith('#')) return null;
+    const u = new URL(a.href);
+    if (u.origin !== location.origin || /\.\w+$/.test(u.pathname) || u.pathname.startsWith('/admin')) return null;
+    return u.pathname === location.pathname && u.search === location.search ? null : u;
+  };
+  window.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !hasGsap || reduced) return;
+    const u = tujuan(e);
+    if (u) { e.preventDefault(); pindah(u.href); }
+  });
+  // halaman tujuan mulai diambil begitu tautannya disentuh
+  const diambil = new Set();
+  const ambil = (e) => {
+    const u = tujuan(e);
+    if (!u || diambil.has(u.pathname) || (navigator.connection && navigator.connection.saveData)) return;
+    diambil.add(u.pathname);
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: u.pathname + u.search }));
+  };
+  document.addEventListener('pointerover', ambil, { passive: true });
+  document.addEventListener('touchstart', ambil, { passive: true });
+
+  window.Sogan = { pindah, $, $$, toast, lenis, scrollTo, waUrl, keHasil, reduced, hasGsap, finePointer, gerak: hasGsap && !reduced, fmt };
 
   if (!hasGsap || reduced) {
-    $('.loader') && $('.loader').remove();
     finishLoading();
     return;
   }
@@ -574,63 +628,63 @@
 
   const intro = () => {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.to('.loader', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 0)
+    tl.fromTo(layar, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'expo.inOut' }, 0)
       .fromTo('[data-hero-img]', { scale: 1.25 }, { scale: 1, duration: 2.2 }, 0.15)
       .from(nav.children, { y: -40, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.55)
       .from('[data-hero-line]', { yPercent: 115, rotate: 3, duration: 1.4, stagger: 0.12 }, 0.6)
       .from('[data-hero-in]', { y: 30, opacity: 0, duration: 1.2, stagger: 0.12 }, 0.85)
       .from('.planner__field, .planner__div', { y: 14, opacity: 0, duration: 0.9, stagger: 0.05 }, 1.1)
-      .add(() => { const l = $('.loader'); if (l) { l.remove(); finishLoading(); } }, sudah ? 0.6 : 1.1);
+      .add(finishLoading, 1);
   };
 
   // loader count
   const runLoader = () => {
-    const counter = { v: 0 };
-    const countEl = $('[data-count]');
-    const imgs = [$('[data-hero-img]'), ...$$('.nav img, .planner img')].filter((i) => i && !i.complete);
-    const deadline = performance.now() + 3500;
+    const lanjut = akar.classList.contains('pindah');
+    const imgs = $$('[data-hero-img], [data-phero-img], .nav img, .planner img').filter((i) => i.tagName === 'IMG' && !i.complete);
+    const deadline = performance.now() + (lanjut ? 2500 : 3500);
     let loaded = 0;
-    const total = Math.max(1, imgs.length);
-    imgs.forEach((i) => i.addEventListener('load', () => loaded++, { once: true }));
-    imgs.forEach((i) => i.addEventListener('error', () => loaded++, { once: true }));
-    gsap.from('.loader__logo span', { yPercent: 130, duration: 1, ease: 'expo.out' });
-    const tick = gsap.to(counter, {
-      v: 100, duration: 1.8, ease: 'power2.inOut',
+    imgs.forEach((i) => ['load', 'error'].forEach((n) => i.addEventListener(n, () => loaded++, { once: true })));
+    hitung.v = window.soganDari || 0;
+    if (!lanjut) gsap.fromTo('.loader__logo span', { yPercent: 130, y: 0 }, { yPercent: 0, y: 0, duration: 1, ease: 'expo.out' });
+    const lari = { v: hitung.v };
+    gsap.to(lari, {
+      v: 100, duration: lanjut ? 0.55 : sudah || !$('.hero') ? 1.1 : 1.8, ease: 'power2.inOut',
       onUpdate: () => {
-        const cap = imgs.length ? 60 + (loaded / total) * 40 : 100;
-        const v = Math.min(counter.v, cap);
-        countEl.textContent = Math.round(v);
-        gsap.set('.loader__bar i', { scaleX: v / 100 });
+        const cap = imgs.length ? 60 + (loaded / imgs.length) * 40 : 100;
+        hitung.v = Math.max(hitung.v, Math.min(lari.v, cap)); tulisHitung();
       },
       onComplete: function wait() {
         if (loaded < imgs.length && performance.now() < deadline) { setTimeout(wait, 80); return; }
-        countEl.textContent = 100; gsap.set('.loader__bar i', { scaleX: 1 });
-        gsap.to('.loader__inner', { y: -30, opacity: 0, duration: 0.5, ease: 'power2.in', onComplete: intro });
+        hitung.v = 100; tulisHitung();
+        gsap.to('.loader__inner', { y: -30, opacity: 0, duration: 0.3, ease: 'power2.in', onComplete: buka });
       },
     });
-    return tick;
   };
 
-  // halaman dalam: tanpa loader, judul naik begitu huruf siap
+  // layar terangkat, isi halaman masuk di belakangnya
+  const buka = () => {
+    if ($('.hero')) { intro(); return; }
+    gsap.fromTo(layar, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'expo.inOut', onComplete: finishLoading });
+    if ($('[data-phero]')) introDalam().delay(0.3);
+  };
+
+  // halaman dalam: judul naik begitu layar terangkat
   const introDalam = () => {
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     tl.fromTo('[data-phero-img]', { scale: 1.14 }, { scale: 1, duration: 1.8 }, 0)
       .from('[data-pline]', { yPercent: 115, rotate: 2, duration: 1.2, stagger: 0.1 }, 0.05)
       .from('[data-pin]', { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.25);
+    return tl;
   };
 
   // safety net: never leave the visitor stuck behind the loader
   setTimeout(() => {
-    const l = $('.loader');
-    if (!l) return;
-    gsap.to(l, { opacity: 0, duration: 0.4, onComplete: () => l.remove() });
-    finishLoading();
+    if (akar.classList.contains('muat')) finishLoading();
   }, 9000);
 
   const ready = document.fonts ? document.fonts.ready : Promise.resolve();
   ready.then(() => {
     if (!loaderEl) { if ($('[data-phero]')) introDalam(); }
-    else if (sudah) intro();
     else runLoader();
     setupScroll();
   });

@@ -116,15 +116,28 @@ export const halaman = ({ judul, desc, aktif, isi, beranda = false, kaki = true,
   <meta property="og:title" content="${esc(judul)}" />
   <meta property="og:description" content="${esc(desc)}" />
   <meta property="og:image" content="https://sogan.vercel.app/assets/foto/${og}.webp" />
-  <script>['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})})})</script>
+  <script>
+  // Layar pembuka "sogan.": tampil sejak cat pertama saat pindah halaman atau kunjungan baru, tidak saat tombol kembali.
+  (function (d, s, n, p) {
+    try { s = JSON.parse(sessionStorage.getItem('sogan-pindah')); sessionStorage.removeItem('sogan-pindah'); } catch (e) {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    n = (performance.getEntriesByType('navigation')[0] || {}).type;
+    p = s && Date.now() - s.t < 20000;
+    if (!p && (n === 'back_forward' || (n === 'reload' && location.pathname !== '/'))) return;
+    d.classList.add('muat');
+    if (p) { d.classList.add('pindah'); window.soganDari = s.v; }
+    setTimeout(function () { d.classList.remove('muat', 'pindah'); }, 12000);
+  })(document.documentElement);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;800&family=STIX+Two+Text:ital,wght@1,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/halaman.css" />
 </head>
-<body class="${beranda ? 'is-loading ' : 'dalam '}${kelas}">
-  ${beranda ? '<div class="loader" aria-hidden="true"><div class="loader__inner"><div class="loader__logo"><span>sogan.</span></div><div class="loader__count"><span data-count>0</span>%</div></div><div class="loader__bar"><i></i></div></div>' : ''}
+<body class="${beranda ? '' : 'dalam '}${kelas}">
+  <div class="loader" aria-hidden="true"><div class="loader__inner"><div class="loader__logo"><span>sogan.</span></div><div class="loader__count"><span data-count>0</span>%</div></div><div class="loader__bar"><i></i></div></div>
+  <script>if (window.soganDari) { document.querySelector('.loader [data-count]').textContent = Math.round(soganDari); document.querySelector('.loader__bar i').style.transform = 'scaleX(' + soganDari / 100 + ')'; }</script>
   <a class="lewati" href="#top">Lewati ke isi</a>
   <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
   ${nav(aktif)}

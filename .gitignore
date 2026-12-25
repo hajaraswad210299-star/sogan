@@ -6,3 +6,7 @@ assets/original/
 
 .DS_Store
 Thumbs.db
+
+# console (halaman /admin)
+node_modules/
+dist/

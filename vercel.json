@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix console",
+  "buildCommand": "npm run rakit --prefix console",
+  "outputDirectory": "dist"
+}

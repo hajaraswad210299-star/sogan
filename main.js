@@ -8,13 +8,17 @@
   const fmt = (n) => Math.round(n).toLocaleString('id-ID');
 
   // Nomor WhatsApp pengelola, format 62 tanpa spasi, contoh '6281234567890'.
-  // Selama kosong, form rencana meminta pengunjung memilih kontak sendiri.
+  // Selama kosong, WhatsApp terbuka dengan pesan terisi dan pengunjung memilih kontaknya sendiri.
   const WA_NUMBER = '';
-  if (WA_NUMBER) $$('[data-wa]').forEach((a) => { a.href = `https://wa.me/${WA_NUMBER}`; a.target = '_blank'; a.rel = 'noopener'; });
+  const waUrl = (teks) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(teks)}`;
+  if (WA_NUMBER) $$('a[data-wa]').forEach((a) => { a.href = waUrl(a.dataset.wa); });
+  const loaderEl = $('.loader');
 
   if (reduced) document.documentElement.classList.add('reduced');
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  window.scrollTo(0, 0);
+  if (loaderEl) {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+  }
 
   /* ---------- Toast ---------- */
   const toastEl = $('[data-toast]');
@@ -39,23 +43,27 @@
       const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
     }
-    lenis.stop();
+    if (loaderEl) lenis.stop();
   }
   const scrollTo = (target, opts = {}) => {
     if (lenis) lenis.scrollTo(target, { offset: -20, duration: 1.4, ...opts });
     else (typeof target === 'number' ? window.scrollTo({ top: target, behavior: 'smooth' }) : target.scrollIntoView({ behavior: 'smooth' }));
   };
 
-  $$('a[href^="#"]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      const id = a.getAttribute('href');
-      if (id === '#' || a.hasAttribute('data-to-planner')) { if (id === '#') e.preventDefault(); return; }
-      const t = id === '#top' ? 0 : $(id);
-      if (t === null) return;
-      e.preventDefault();
-      closeMenu();
-      scrollTo(t);
-    });
+  // tautan jangkar: "#x" di halaman ini, atau "/halaman#x" kalau kita sudah di halamannya
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || e.defaultPrevented) return;
+    if (a.dataset.segera) { e.preventDefault(); toast(`Tautan ${a.dataset.segera} segera dipasang.`); return; }
+    if (a.hasAttribute('data-to-planner') || a.hasAttribute('data-mitra') || a.getAttribute('href') === '#') return;
+    const u = new URL(a.href);
+    if (u.pathname !== location.pathname || u.origin !== location.origin || u.search !== location.search) return;
+    const t = u.hash === '#top' ? 0 : $(u.hash);
+    if (t === null) return;
+    e.preventDefault();
+    closeMenu();
+    history.replaceState(null, '', u.hash);
+    scrollTo(t);
   });
 
   /* ---------- Menu ---------- */
@@ -134,9 +142,9 @@
       cur = src;
     };
     links.forEach((a) => { a.addEventListener('mouseenter', () => show(a)); a.addEventListener('focus', () => show(a)); });
-    show(links[2]); // Kuliner, as in the design
+    show(links.find((l) => l.hasAttribute('aria-current')) || links[2]); // Kuliner, as in the design
     // warm the cache so swaps are instant
-    links.forEach((a) => { const i = new Image(); i.src = a.dataset.preview; });
+    menuBtns.forEach((b) => b.addEventListener('click', () => links.forEach((a) => { const i = new Image(); i.src = a.dataset.preview; }), { once: true }));
   })();
 
   // theme toggle (visual — dark mode not built yet)
@@ -156,14 +164,15 @@
      hides while scrolling down fast, returns on scroll up ---------- */
   const nav = $('[data-nav]');
   const fnav = $('[data-fnav]');
-  const heroHead = $('.hero__head');
+  const heroHead = $('.hero__head') || $('.phero') || $('main');
+  const ujung = () => heroHead.offsetTop + Math.min(heroHead.offsetHeight, 620);
   let lastY = 0, lastT = performance.now();
   const FAST = 4; // px per ms (~65px per frame) counts as a fast downward flick
   const onScroll = (y, lenisVel) => {
     const now = performance.now();
     // lenis reports px per frame; fall back to measured px per ms
     const v = lenisVel !== undefined ? lenisVel / 16.7 : (y - lastY) / Math.max(1, now - lastT);
-    const past = y > heroHead.offsetTop + heroHead.offsetHeight;
+    const past = y > ujung();
     if (!past) fnav.classList.remove('is-on');
     else if (v > FAST) fnav.classList.remove('is-on');
     else if (v < -0.05 || !fnav.classList.contains('was-shown')) { fnav.classList.add('is-on', 'was-shown'); }
@@ -175,6 +184,7 @@
 
   /* ---------- Rotating word ---------- */
   (() => {
+    if (!$('[data-rotator]')) return;
     const rot = $('[data-rotator]');
     const words = $$('.rotator__word', rot);
     if (reduced || words.length < 2) return;
@@ -195,19 +205,32 @@
     }, 2500);
   })();
 
-  /* ---------- Planner → WhatsApp ---------- */
+  /* ---------- Rencana kunjungan ---------- */
+  // Pilihan pengunjung diarahkan ke halaman yang cocok; tanggal dan jumlah orang ikut terbawa.
+  const keHasil = ({ apa, tanggal, orang, inap }) => {
+    const q = new URLSearchParams();
+    let ke = '/wisata';
+    if (['pertanian', 'budaya', 'kerajinan', 'dolanan'].includes(apa)) { ke = '/wisata/kegiatan'; q.set('untuk', apa); }
+    else if (apa === 'kuliner') ke = '/kuliner';
+    else if (!apa && inap === 'ya') ke = '/homestay';
+    if (ke === '/wisata' && orang) q.set('orang', orang);
+    try { sessionStorage.setItem('sogan-rencana', JSON.stringify({ tanggal, orang, inap })); } catch { /* mode privat */ }
+    location.href = ke + (q.toString() ? '?' + q : '');
+  };
   (() => {
     const form = $('[data-planner]');
+    if (!form) return;
     const fields = $$('.planner__field', form);
+    const tgl = $('input[type="date"]', form);
+    tgl.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const update = () => {
       let any = false;
       fields.forEach((f) => {
         const ctl = $('select, input', f);
         const out = $('[data-ph]', f);
         let v = ctl.value;
-        if (v && ctl.type === 'date') {
-          v = new Date(v + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
-        }
+        if (v && ctl.type === 'date') v = new Date(v + 'T00:00').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' });
+        else if (v) v = ctl.selectedOptions[0].textContent;
         out.textContent = v || out.dataset.ph;
         f.classList.toggle('is-set', !!v);
         any = any || !!v;
@@ -218,36 +241,33 @@
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(form));
-      const lines = ['Halo Pokdarwis Sogan, saya ingin merencanakan kunjungan.'];
-      if (d.apa) lines.push(`• Kegiatan: ${d.apa}`);
-      if (d.kapan) lines.push(`• Tanggal: ${new Date(d.kapan + 'T00:00').toLocaleDateString('id-ID', { dateStyle: 'full' })}`);
-      if (d.orang) lines.push(`• Peserta: ${d.orang}`);
-      if (d.inap) lines.push(`• Menginap: ${d.inap}`);
-      window.open(`https://wa.me/${WA_NUMBER}?text=` + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+      keHasil({ apa: d.apa, tanggal: d.kapan, orang: d.orang, inap: d.inap });
     });
-    // "Rencanakan kunjungan" in the closing section → back to planner
-    $$('[data-to-planner]').forEach((b) => b.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeMenu();
-      scrollTo(0, { offset: 0 });
-      setTimeout(() => {
-        $('select, input', fields[0]).focus({ preventScroll: true });
-        if (hasGsap) gsap.fromTo(form, { scale: 1 }, { scale: 1.04, duration: 0.25, yoyo: true, repeat: 1, ease: 'power2.out' });
-      }, 1300);
-    }));
   })();
+  $$('[data-to-planner]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeMenu();
+    const form = $('[data-planner]');
+    if (!form || window.innerWidth <= 760) { window.Sogan.bukaRencana && window.Sogan.bukaRencana(b); return; }
+    scrollTo(0, { offset: 0 });
+    setTimeout(() => {
+      $('select, input', form).focus({ preventScroll: true });
+      if (hasGsap && !reduced) gsap.fromTo(form, { scale: 1 }, { scale: 1.04, duration: 0.25, yoyo: true, repeat: 1, ease: 'power2.out' });
+    }, window.scrollY > 200 ? 1300 : 50);
+  }));
 
-  /* ---------- Opt-in ---------- */
-  $('[data-optin]').addEventListener('submit', (e) => {
+  /* ---------- Opt-in: pendaftaran dikirim pengunjung sendiri lewat WhatsApp ---------- */
+  $('[data-optin]') && $('[data-optin]').addEventListener('submit', (e) => {
     e.preventDefault();
     const inp = $('input', e.target);
-    if (!/^[+\d][\d\s-]{7,}$/.test(inp.value.trim())) { toast('Nomor WhatsApp belum valid.'); inp.focus(); return; }
-    inp.value = '';
-    toast('Terima kasih! Kabar musim akan dikirim lewat WhatsApp.');
+    if (!/^[+\d][\d\s-]{8,}$/.test(inp.value.trim())) { toast('Nomor WhatsApp belum lengkap.'); inp.focus(); return; }
+    window.open(waUrl(`Halo Pokdarwis Sogan, tolong daftarkan nomor ${inp.value.trim()} untuk kabar musim tanam, panen, dan agenda desa.`), '_blank', 'noopener');
+    toast('Tinggal kirim pesannya di WhatsApp untuk mendaftar.');
   });
 
   /* ---------- Today card ---------- */
   (() => {
+    if (!$('[data-today-date]')) return;
     const now = new Date();
     const wd = now.toLocaleDateString('id-ID', { weekday: 'long' }).toUpperCase();
     const dm = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }).toUpperCase().replace('.', '');
@@ -262,6 +282,7 @@
 
   /* ---------- Jelajah track: drag, arrows, counter ---------- */
   (() => {
+    if (!$('[data-track]')) return;
     const track = $('[data-track]');
     const cards = $$('.pilar', track);
     const cur = $('[data-pilar-cur]');
@@ -313,13 +334,8 @@
 
   /* ---------- Paket carousel ---------- */
   (() => {
-    const P = [
-      { k: 'A', title: 'Sehari Menjadi Petani', desc: 'Membajak, menanam padi, mengenal panen, dan tradisi wiwitan.', for: 'Sekolah & rombongan', price: 'Rp 95.000 / orang', photo: 'assets/photo-pertanian.webp', side: 'assets/photo-pertanian.webp', bg: 'assets/landscape.webp' },
-      { k: 'B', title: 'Menginap & Menyatu', desc: 'Bermalam di homestay warga, bangun pagi di tengah sawah.', for: 'Keluarga & pasangan', price: 'harga via WhatsApp', photo: 'assets/photo-menginap.webp', side: 'assets/photo-menginap.webp', bg: 'assets/photo-menginap.webp' },
-      { k: 'C', title: 'Rasa Dapur Desa', desc: 'Memasak gudeg, cenil, dan jajanan pasar bersama Bu Sri.', for: 'Kantor & komunitas', price: 'harga via WhatsApp', photo: 'assets/dapur.webp', side: 'assets/dapur.webp', bg: 'assets/dapur.webp' },
-      { k: 'D', title: 'Sore di Embung', desc: 'Jalan sore, mancing, dan senja di gazebo tepi embung.', for: 'Siapa saja', price: 'harga via WhatsApp', photo: 'assets/embung.webp', side: 'assets/embung.webp', bg: 'assets/embung.webp' },
-      { k: 'E', title: 'Dolan Tradisional', desc: 'Egrang, dakon, gogoh iwak, dan permainan desa bersama warga.', for: 'Keluarga & anak', price: 'harga via WhatsApp', photo: 'assets/dolanan.webp', side: 'assets/paket-dolan.webp', bg: 'assets/dolanan.webp' },
-    ];
+    if (!$('[data-paket]')) return;
+    const P = JSON.parse($('#paket-home').textContent);
     const n = P.length;
     let active = 0, busy = false;
     const sides = $('[data-paket-sides]');
@@ -331,7 +347,7 @@
     const sideEls = P.map((p, i) => {
       const el = document.createElement('div');
       el.className = 'side-card';
-      el.innerHTML = `<img src="${p.side}" alt="" loading="lazy" /><p class="h-28">${p.title}</p>`;
+      el.innerHTML = `<img src="${p.photo}" alt="" loading="lazy" /><p class="h-28">${p.title}</p>`;
       el.addEventListener('click', () => go(i));
       sides.appendChild(el);
       const bg = document.createElement('img');
@@ -363,6 +379,7 @@
       fields.desc.textContent = p.desc;
       fields.for.textContent = p.for;
       fields.price.textContent = `Paket ${p.k} dari H · ${p.price}`;
+      $('[data-pk-link]').href = p.href;
     };
 
     function go(i, dir) {
@@ -392,17 +409,36 @@
         .to(card, { rotate: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)' }, 0.25)
         .add(() => { while (photoWrap.children.length > 1) photoWrap.firstElementChild.remove(); img.style.clipPath = ''; });
     }
-    $('[data-pk-next]').addEventListener('click', () => go((active + 1) % n, 1));
-    $('[data-pk-prev]').addEventListener('click', () => go((active - 1 + n) % n, -1));
+    // di ponsel paketnya berupa deretan kartu yang digeser
+    const deret = $('[data-pk-track]');
+    const geser = (arah) => {
+      if (deret.offsetParent === null) return go((active + arah + n) % n, arah);
+      const k = deret.children;
+      deret.scrollBy({ left: arah * (k[1].offsetLeft - k[0].offsetLeft), behavior: 'smooth' });
+    };
+    const ujungDeret = () => {
+      if (deret.offsetParent === null) { $$('[data-pk-prev], [data-pk-next]').forEach((b) => { b.disabled = false; }); return; }
+      $('[data-pk-prev]').disabled = deret.scrollLeft < 8;
+      $('[data-pk-next]').disabled = deret.scrollLeft > deret.scrollWidth - deret.clientWidth - 8;
+      const i = Math.min(n - 1, Math.round(deret.scrollLeft / (deret.children[1].offsetLeft - deret.children[0].offsetLeft)));
+      $('[data-pk-link]').href = P[i].href;
+    };
+    deret.addEventListener('scroll', ujungDeret, { passive: true });
+    window.addEventListener('resize', ujungDeret);
+    ujungDeret();
+    $('[data-pk-next]').addEventListener('click', () => geser(1));
+    $('[data-pk-prev]').addEventListener('click', () => geser(-1));
     window.addEventListener('resize', layout);
 
     // swipe / drag
     const stage = $('[data-stage]');
-    let sx = null;
+    let sx = null, digeser = false;
     stage.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    card.addEventListener('click', () => { if (!digeser) location.href = P[active].href; });
     window.addEventListener('pointerup', (e) => {
       if (sx === null) return;
       const dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 50) { digeser = true; setTimeout(() => { digeser = false; }, 60); }
       if (Math.abs(dx) > 50) go(dx < 0 ? (active + 1) % n : (active - 1 + n) % n, dx < 0 ? 1 : -1);
     });
     // keyboard
@@ -415,21 +451,22 @@
 
   /* ---------- FAQ ---------- */
   (() => {
+    if (!$('[data-accordion]')) return;
     const DATA = {
       kunjungan: [
         ['Jam berapa desa bisa dikunjungi?', 'Desa menerima tamu setiap hari pukul 08.00–16.00. Embung Sogan buka lebih panjang, 06.00–18.00.'],
         ['Apakah harus memesan sebelum datang?', 'Untuk jalan-jalan ke embung tidak perlu. Untuk paket kegiatan, kabari pengelola lewat WhatsApp dulu supaya warga bisa menyiapkan pemandu dan bahan.'],
-        ['Bagaimana cara ke Sogan?', 'Desa Sogan ada di Wates, Kulon Progo, sekitar 10 menit dari Bandara YIA.'],
+        ['Bagaimana cara ke Sogan?', 'Desa Sogan ada di Wates, Kulon Progo, sekitar 10 menit dari Bandara YIA. Petunjuk arah ada di halaman <a class="ulink" href="/hubungi#lokasi">Hubungi Kami</a>.'],
       ],
       paket: [
-        ['Berapa harga paketnya?', 'Paket mulai Rp 65.000 per orang, sudah termasuk pemandu dan alat. Rincian tiap paket ada di halaman Paket Wisata.'],
+        ['Berapa harga paketnya?', 'Paket mulai Rp 65.000 per orang, sudah termasuk pemandu dan alat. Rincian tiap paket ada di halaman <a class="ulink" href="/wisata">Wisata</a>.'],
         ['Apakah harus memesan sebelum datang?', 'Ya, untuk paket sebaiknya pesan dulu lewat WhatsApp Pokdarwis supaya warga bisa menyiapkan kegiatan dan konsumsi.'],
         ['Bisa pilih kegiatan sendiri di luar paket?', 'Bisa. Ceritakan kegiatan yang kamu mau, pengelola akan menyusunkan jadwal bersama warga.'],
         ['Bagaimana kalau jadwal tanam bergeser?', 'Kegiatan sawah mengikuti kalender tanam. Kalau bergeser, pengelola akan mengabari dan menawarkan kegiatan pengganti atau tanggal lain.'],
       ],
       inap: [
-        ['Ada homestay di desa?', 'Ada. Homestay dikelola langsung oleh warga, salah satunya Omah Joglo milik Pak Darmo.'],
-        ['Bagaimana cara bayarnya?', 'DP lewat transfer ke rekening atas nama Pokdarwis, sisanya dibayar di lokasi.'],
+        ['Ada homestay di desa?', 'Ada. Homestay dikelola langsung oleh warga, mulai Rp 175.000 per malam sudah termasuk sarapan. Lihat empat rumahnya di halaman <a class="ulink" href="/homestay">Homestay</a>.'],
+        ['Bagaimana cara bayarnya?', 'DP 50% lewat transfer atau QRIS ke rekening atas nama Pokdarwis, sisanya dibayar saat check-in.'],
       ],
       rombongan: [
         ['Paket apa yang cocok untuk sekolah?', 'Sehari Menjadi Petani: membajak, menanam padi, mengenal panen, dan tradisi wiwitan. Cocok untuk sekolah dan rombongan.'],
@@ -460,7 +497,7 @@
       if (open) { item.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
       hasGsap && setTimeout(() => ScrollTrigger.refresh(), 520);
     });
-    const movePill = (t) => { pill.style.transform = `translateY(${t.offsetTop}px)`; };
+    const movePill = (t) => { pill.style.transform = `translateY(${t.offsetTop}px)`; if (window.innerWidth <= 760) t.parentElement.scrollTo({ left: t.offsetLeft - 20, behavior: 'smooth' }); };
     tabs.forEach((t) => t.addEventListener('click', () => {
       tabs.forEach((o) => { o.classList.toggle('is-active', o === t); o.setAttribute('aria-selected', o === t); });
       movePill(t); render(t.dataset.tab, true);
@@ -483,7 +520,7 @@
       const lab = t && t.closest('[data-cursor]');
       c.classList.toggle('is-big', !!lab);
       if (lab) label.textContent = lab.dataset.cursor;
-      c.classList.toggle('is-dark-bg', !!(t && t.closest('.hero__head, .planner, .nav, .fnav, .menu, .paket__panel, .photo-card, .host')));
+      c.classList.toggle('is-dark-bg', !!(t && t.closest('.hero__head, .planner, .nav, .fnav, .menu, .paket__panel, .photo-card, .host, .phero, .sorot__panel, .lomba__panel, .kwa, .lightbox, .wajah__k, .angka__k--hijau')));
     });
     document.addEventListener('mouseleave', () => c.classList.remove('is-visible'));
   }
@@ -518,7 +555,13 @@
   const finishLoading = () => {
     document.body.classList.remove('is-loading');
     lenis && lenis.start();
+    if (loaderEl && location.hash.length > 1 && $(location.hash)) setTimeout(() => scrollTo($(location.hash), { duration: 1 }), 80);
+    try { sessionStorage.setItem('sogan-sudah', '1'); } catch { /* mode privat */ }
   };
+  let sudah = false;
+  try { sudah = sessionStorage.getItem('sogan-sudah') === '1'; } catch { /* mode privat */ }
+
+  window.Sogan = { $, $$, toast, lenis, scrollTo, waUrl, keHasil, reduced, hasGsap, finePointer, gerak: hasGsap && !reduced, fmt };
 
   if (!hasGsap || reduced) {
     $('.loader') && $('.loader').remove();
@@ -536,7 +579,7 @@
       .from('[data-hero-line]', { yPercent: 115, rotate: 3, duration: 1.4, stagger: 0.12 }, 0.6)
       .from('[data-hero-in]', { y: 30, opacity: 0, duration: 1.2, stagger: 0.12 }, 0.85)
       .from('.planner__field, .planner__div', { y: 14, opacity: 0, duration: 0.9, stagger: 0.05 }, 1.1)
-      .add(() => { $('.loader').remove(); finishLoading(); }, 1.1);
+      .add(() => { const l = $('.loader'); if (l) { l.remove(); finishLoading(); } }, sudah ? 0.6 : 1.1);
   };
 
   // loader count
@@ -567,6 +610,14 @@
     return tick;
   };
 
+  // halaman dalam: tanpa loader, judul naik begitu huruf siap
+  const introDalam = () => {
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.fromTo('[data-phero-img]', { scale: 1.14 }, { scale: 1, duration: 1.8 }, 0)
+      .from('[data-pline]', { yPercent: 115, rotate: 2, duration: 1.2, stagger: 0.1 }, 0.05)
+      .from('[data-pin]', { y: 24, opacity: 0, duration: 1, stagger: 0.08 }, 0.25);
+  };
+
   // safety net: never leave the visitor stuck behind the loader
   setTimeout(() => {
     const l = $('.loader');
@@ -577,14 +628,17 @@
 
   const ready = document.fonts ? document.fonts.ready : Promise.resolve();
   ready.then(() => {
-    runLoader();
+    if (!loaderEl) { if ($('[data-phero]')) introDalam(); }
+    else if (sudah) intro();
+    else runLoader();
     setupScroll();
   });
 
   function setupScroll() {
     // hero parallax
-    gsap.to('[data-hero-img]', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero__head', { yPercent: -25, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '45% top', scrub: true } });
+    if ($('[data-phero]')) gsap.to('[data-phero-img]', { yPercent: 10, ease: 'none', scrollTrigger: { trigger: '[data-phero]', start: 'top top', end: 'bottom top', scrub: true } });
+    if ($('.hero')) gsap.to('[data-hero-img]', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    if ($('.hero')) gsap.to('.hero__head', { yPercent: -25, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '45% top', scrub: true } });
 
     // split headings
     const hasSplit = typeof window.SplitText !== 'undefined';
@@ -599,11 +653,13 @@
       });
     });
 
+    if ($('.bento')) {
     // bento title (inline lines w/ inlay)
     gsap.from('.bento__title .split-row', { yPercent: 60, opacity: 0, duration: 1.3, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.bento', start: 'top 80%' } });
-    gsap.fromTo('[data-inlay]', { width: 0 }, { width: () => (window.innerWidth < 760 ? 84 : 128), duration: 1.4, ease: 'expo.inOut', delay: 0.35, scrollTrigger: { trigger: '.bento', start: 'top 80%' } });
+    gsap.fromTo('[data-inlay]', { width: 0 }, { width: () => (window.innerWidth <= 760 ? 72 : 128), duration: 1.4, ease: 'expo.inOut', delay: 0.35, scrollTrigger: { trigger: '.bento', start: 'top 80%' } });
     gsap.from('[data-bento]', { y: 120, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.bento-wrap', start: 'top 95%' } });
 
+    }
     // generic reveals
     $$('[data-reveal]').forEach((el) => gsap.from(el, { y: 28, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
     ScrollTrigger.batch('[data-rise]', {
@@ -618,13 +674,17 @@
       if (lab) tl.from(lab, { y: 20, opacity: 0, duration: 0.9, ease: 'expo.out' }, 0.2);
     });
 
+    $$('[data-tumbuh]').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(6% 4% 6% 4% round 48px)' }, { clipPath: 'inset(0% 0% 0% 0% round 32px)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 30%', scrub: true } }));
+
     // embung
-    gsap.fromTo('.embung__panel', { clipPath: 'inset(8% 6% 8% 6% round 32px)' }, { clipPath: 'inset(0% 0% 0% 0% round 32px)', ease: 'none', scrollTrigger: { trigger: '.embung', start: 'top 95%', end: 'top 25%', scrub: true } });
+    if ($('.embung__panel')) gsap.fromTo('.embung__panel', { clipPath: 'inset(8% 6% 8% 6% round 32px)' }, { clipPath: 'inset(0% 0% 0% 0% round 32px)', ease: 'none', scrollTrigger: { trigger: '.embung', start: 'top 95%', end: 'top 25%', scrub: true } });
     $$('[data-parallax-img]').forEach((img) => gsap.fromTo(img, { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    if ($('[data-today]')) {
     gsap.from('[data-today]', { x: 80, opacity: 0, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '[data-today]', start: 'top 92%' } });
     gsap.from('.today__row', { y: 20, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out', delay: 0.3, scrollTrigger: { trigger: '[data-today]', start: 'top 92%' } });
     gsap.from('[data-stagger] > div', { y: 24, opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '[data-stagger]', start: 'top 92%' } });
 
+    }
     // count ups
     $$('[data-countup]').forEach((el) => {
       const end = +el.dataset.countup; const o = { v: 0 };
@@ -634,8 +694,9 @@
       const end = +el.dataset.countupDec; const o = { v: 0 };
       gsap.to(o, { v: end, duration: 1.8, ease: 'power3.out', onUpdate: () => (el.textContent = o.v.toFixed(1).replace('.', ',')), scrollTrigger: { trigger: el, start: 'top 92%' } });
     });
-    gsap.from('[data-stars] img', { scale: 0, rotate: -90, duration: 0.8, stagger: 0.08, ease: 'back.out(2.5)', scrollTrigger: { trigger: '[data-stars]', start: 'top 92%' } });
+    if ($('[data-stars]')) gsap.from('[data-stars] img', { scale: 0, rotate: -90, duration: 0.8, stagger: 0.08, ease: 'back.out(2.5)', scrollTrigger: { trigger: '[data-stars]', start: 'top 92%' } });
 
+    if ($('[data-track]')) {
     // jelajah cards
     gsap.from('.pilar', { x: 120, opacity: 0, duration: 1.4, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '[data-track]', start: 'top 88%' } });
     gsap.from('.pilar__photo', { clipPath: 'inset(100% 0 0 0 round 20px)', duration: 1.4, stagger: 0.08, ease: 'expo.inOut', scrollTrigger: { trigger: '[data-track]', start: 'top 88%' } });
@@ -645,21 +706,27 @@
     gsap.from('[data-active-card]', { y: 80, opacity: 0, rotate: -3, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '[data-stage]', start: 'top 85%' } });
     gsap.from('[data-paket-sides]', { opacity: 0, scale: 0.85, duration: 1.4, ease: 'expo.out', delay: 0.2, scrollTrigger: { trigger: '[data-stage]', start: 'top 85%' } });
 
+    }
     // hosts
-    gsap.from('[data-host]', { clipPath: 'inset(100% 0% 0% 0% round 20px)', duration: 1.4, stagger: 0.12, ease: 'expo.inOut', scrollTrigger: { trigger: '.hosts', start: 'top 85%' } });
-    gsap.from('[data-host] > img', { scale: 1.35, duration: 1.8, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.hosts', start: 'top 85%' } });
+    [...new Set($$('[data-host]').map((h) => h.parentElement))].forEach((grup) => {
+      const k = $$('[data-host]', grup);
+      gsap.from(k, { clipPath: 'inset(100% 0% 0% 0% round 20px)', duration: 1.4, stagger: 0.12, ease: 'expo.inOut', scrollTrigger: { trigger: grup, start: 'top 85%' } });
+      gsap.from(k.map((h) => $('img', h)), { scale: 1.35, duration: 1.8, stagger: 0.12, ease: 'expo.out', clearProps: 'transform', scrollTrigger: { trigger: grup, start: 'top 85%' } });
+    });
 
     // faq
-    gsap.from('.acc', { y: 30, opacity: 0, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '[data-accordion]', start: 'top 88%' } });
+    if ($('[data-accordion]')) gsap.from('.acc', { y: 30, opacity: 0, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '[data-accordion]', start: 'top 88%' } });
 
     // ajakan photo stack fan-out
+    if ($('[data-stack]')) {
     const stk = gsap.timeline({ scrollTrigger: { trigger: '[data-stack]', start: 'top 90%', end: 'top 45%', scrub: 1 } });
     stk.fromTo('.stack__card--l', { x: 150, rotate: 0, scale: 0.8 }, { x: 0, rotate: 6, scale: 1, ease: 'none' }, 0)
       .fromTo('.stack__card--r', { x: -150, rotate: 0, scale: 0.8 }, { x: 0, rotate: -6, scale: 1, ease: 'none' }, 0)
       .fromTo('.stack__card--c', { y: 40, scale: 0.9 }, { y: 0, scale: 1, ease: 'none' }, 0);
 
+    }
     // wordmark
-    gsap.fromTo('.wordmark__text', { yPercent: 45, filter: 'blur(18px)', backgroundPosition: '50% 0%' }, { yPercent: 0, filter: 'blur(6px)', backgroundPosition: '50% 100%', ease: 'none', scrollTrigger: { trigger: '.wordmark', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+    if ($('.wordmark')) gsap.fromTo('.wordmark__text', { yPercent: 45, filter: 'blur(18px)', backgroundPosition: '50% 0%' }, { yPercent: 0, filter: 'blur(6px)', backgroundPosition: '50% 100%', ease: 'none', scrollTrigger: { trigger: '.wordmark', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
     // nav colour on dark panels
     window.addEventListener('load', () => ScrollTrigger.refresh());

@@ -1,5 +1,8 @@
 // Seluruh isi situs publik. Ubah teks, harga, dan jadwal di sini, lalu rakit ulang.
 
+// Nomor WhatsApp pengelola, format 62 tanpa spasi. Dipakai semua tombol pesan dan formulir.
+export const NOMOR_WA = '6282134201523'
+
 export const rp = (n) => 'Rp ' + n.toLocaleString('id-ID')
 
 const NOV_DES_APR = [11, 12, 4]

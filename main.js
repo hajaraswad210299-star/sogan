@@ -7,11 +7,8 @@
   const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   const fmt = (n) => Math.round(n).toLocaleString('id-ID');
 
-  // Nomor WhatsApp pengelola, format 62 tanpa spasi, contoh '6281234567890'.
-  // Selama kosong, WhatsApp terbuka dengan pesan terisi dan pengunjung memilih kontaknya sendiri.
-  const WA_NUMBER = '';
-  const waUrl = (teks) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(teks)}`;
-  if (WA_NUMBER) $$('a[data-wa]').forEach((a) => { a.href = waUrl(a.dataset.wa); });
+  // Nomor WhatsApp pengelola diatur di situs/data.mjs (NOMOR_WA).
+  const waUrl = (teks) => `https://wa.me/${document.documentElement.dataset.nomorWa || ''}?text=${encodeURIComponent(teks)}`;
   const loaderEl = $('.loader');
 
   if (reduced) document.documentElement.classList.add('reduced');

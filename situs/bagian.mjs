@@ -1,12 +1,12 @@
 // Kerangka dan potongan yang dipakai bersama oleh semua halaman publik.
-import { rp } from './data.mjs'
+import { rp, NOMOR_WA } from './data.mjs'
 
 export const esc = (s) => String(s).replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 export const ik = (nama, kelas = '') => `<svg class="ik ${kelas}" aria-hidden="true"><use href="/assets/ikon.svg#${nama}"/></svg>`
 export const foto = (nama, { alt = '', sizes = '(max-width: 760px) 90vw, 440px', segera = false, attr = '' } = {}) =>
   `<img src="/assets/foto/${nama}-k.webp" srcset="/assets/foto/${nama}-k.webp 760w, /assets/foto/${nama}.webp 1280w" sizes="${sizes}" alt="${esc(alt)}"${segera ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" ${attr}/>`
 export const json = (id, isi) => `<script type="application/json" id="${id}">${JSON.stringify(isi).replace(/</g, '\\u003c')}</script>`
-export const wa = (teks) => `data-wa="${esc(teks)}" href="https://wa.me/?text=${encodeURIComponent(teks)}" target="_blank" rel="noopener"`
+export const wa = (teks) => `data-wa="${esc(teks)}" href="https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(teks)}" target="_blank" rel="noopener"`
 
 const NAV = [['embung', 'Embung'], ['wisata', 'Wisata'], ['kuliner', 'Kuliner'], ['homestay', 'Homestay']]
 const MENU = [
@@ -102,7 +102,7 @@ const footer = `
   </footer>`
 
 export const halaman = ({ judul, desc, aktif, isi, beranda = false, kaki = true, kelas = '', og = 'lanskap', bar = '' }) => `<!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-nomor-wa="${NOMOR_WA}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

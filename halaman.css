@@ -602,7 +602,7 @@ main > .strip-wrap:last-child { padding-bottom: 80px; }
   .legal .org { flex: none; } .host { flex-basis: 240px; } .hosts { margin: 0 calc(var(--pad-x) * -1); padding: 0 var(--pad-x); width: auto; align-self: stretch; gap: 12px; }
   .faq { align-items: flex-start; } .faq__title { align-items: flex-start; text-align: left; padding: 0; } .tabs { background: none; padding: 0 var(--pad-x); margin: 0 calc(var(--pad-x) * -1); width: calc(100% + var(--pad-x) * 2); gap: 8px; } .faq__body { gap: 16px; } .tab { height: 44px; padding: 0 16px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-default); } .tab.is-active, .tab.is-active:hover { background: var(--text-primary); color: #fff; } .accordion { width: 100%; }
   .stack { transform: scale(.72); margin: -20px -40px; } .social__row { flex-wrap: nowrap; } .social__btn { flex-direction: column; justify-content: center; width: 106px; height: 88px; padding: 8px; gap: 4px; } .ajakan__spacer { height: 140px; }
-  .footer__cols { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 20px; } .fcol { width: auto !important; } .footer__legal { gap: 10px; } .footer__legal a { order: -1; }
+  .footer__cols { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 20px; } .fcol { width: auto !important; } .footer { gap: 32px; } .footer__legal { gap: 24px; } .footer__legal a { order: -1; }
   .optin { width: 100%; } .optin__btn { width: 100%; }
   .toast { width: max-content; max-width: calc(100vw - 40px); text-align: center; }
 }
@@ -636,3 +636,6 @@ main > .strip-wrap:last-child { padding-bottom: 80px; }
   .menu__link, .menu__kicker + .menu__link { margin: 0; height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--glass-stroke); background: var(--glass-fill); }
   .menu__link strong { font-size: 14px; } .menu__link small, .menu__link img { display: none; }
 }
+
+body.di-ujung .fnav { transform: translate(-50%, calc(100% + 40px)); }
+@media (max-width: 760px) { body.di-ujung .fnav { transform: translateY(calc(100% + 40px)); } body.di-ujung .bbar { translate: 0 110%; } }

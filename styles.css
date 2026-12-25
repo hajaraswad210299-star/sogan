@@ -571,14 +571,25 @@ body.menu-open .fnav { transform: translate(-50%, calc(100% + 40px)); }
 .fcol a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: color .25s, background-size .45s var(--ease-out); width: fit-content; }
 .fcol a:hover { color: var(--text-primary); background-size: 100% 1px; }
 .footer__legal { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); white-space: nowrap; }
-.wordmark { position: relative; height: 294px; overflow: hidden; display: flex; justify-content: center; }
+/* Desa Sogan: foto di dalam huruf, tajam di atas lalu makin kabur ke bawah (blur bertahap Figma: 40% → 92%).
+   Enam salinan dengan blur berbeda, masing-masing hanya terlihat di pitanya sendiri. */
+.wordmark { --fs: 20.758cqw; --lh: 1.197; position: relative; aspect-ratio: 1320 / 294; container-type: inline-size; overflow: hidden; }
+.wordmark__isi { position: relative; isolation: isolate; height: calc(var(--fs) * var(--lh)); }
 .wordmark__text {
-  font-family: var(--serif); font-style: italic; font-size: clamp(80px, 19vw, 274px); line-height: 1.2; letter-spacing: -0.01em; white-space: nowrap;
+  position: absolute; inset: 0;
+  font-family: var(--serif); font-style: italic; font-size: var(--fs); line-height: var(--lh); letter-spacing: -0.01em; text-align: center; white-space: nowrap;
   background: url("assets/landscape.webp") center / cover no-repeat;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: blur(6px);
+  mix-blend-mode: plus-lighter;
+  -webkit-mask-image: var(--pita); mask-image: var(--pita);
 }
-.wordmark__fade { position: absolute; left: 0; right: 0; top: 188px; height: 140px; background: linear-gradient(to bottom, rgba(246,241,231,0), var(--bg-canvas)); }
+.wordmark__text--0 { filter: blur(.5px); --pita: linear-gradient(#000 40%, transparent 50.4%); }
+.wordmark__text--1 { filter: blur(1.6px); --pita: linear-gradient(transparent 40%, #000 50.4%, transparent 60.8%); }
+.wordmark__text--2 { filter: blur(2.7px); --pita: linear-gradient(transparent 50.4%, #000 60.8%, transparent 71.2%); }
+.wordmark__text--3 { filter: blur(3.8px); --pita: linear-gradient(transparent 60.8%, #000 71.2%, transparent 81.6%); }
+.wordmark__text--4 { filter: blur(4.9px); --pita: linear-gradient(transparent 71.2%, #000 81.6%, transparent 92%); }
+.wordmark__text--5 { filter: blur(6px); --pita: linear-gradient(transparent 81.6%, #000 92%); }
+.wordmark__fade { position: absolute; left: 0; right: 0; top: 63.95%; height: 47.62%; background: linear-gradient(to bottom, rgba(246,241,231,0), var(--bg-canvas)); }
 
 /* toast */
 .toast { position: fixed; left: 50%; bottom: 96px; z-index: 80; transform: translate(-50%, calc(100% + 60px)); visibility: hidden; padding: 14px 20px; border-radius: 12px; background: var(--text-primary); color: var(--bg-canvas); font-size: 14px; font-weight: 600; transition: transform .6s var(--ease-spring), visibility 0s .6s; }
@@ -686,8 +697,8 @@ body.menu-open .fnav { transform: translate(-50%, calc(100% + 40px)); }
   .ajakan { padding-top: 64px; }
   .optin__input { width: 100%; }
   .footer__legal { flex-direction: column; white-space: normal; }
-  .wordmark { height: 130px; }
-  .wordmark__fade { top: 60px; height: 70px; }
+  .wordmark { --fs: 20.299cqw; --lh: 1.2059; aspect-ratio: 335 / 74; }
+  .wordmark__fade { top: 62.16%; height: 48.65%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

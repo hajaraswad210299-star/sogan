@@ -98,7 +98,7 @@ const footer = `
       </div>
     </div>
     <div class="footer__legal small muted"><a href="/kebijakan-privasi">Kebijakan privasi</a><span>© 2026 Desa Wisata Sogan · Dikelola Pokdarwis Sogan Sumringah</span><a href="/syarat-ketentuan">Syarat &amp; ketentuan</a></div>
-    <div class="wordmark" data-wordmark aria-hidden="true"><p class="wordmark__text">Desa Sogan</p><div class="wordmark__fade"></div></div>
+    <div class="wordmark" data-wordmark aria-hidden="true"><div class="wordmark__isi">${[0, 1, 2, 3, 4, 5].map((i) => `<p class="wordmark__text wordmark__text--${i}">Desa Sogan</p>`).join('')}</div><div class="wordmark__fade"></div></div>
   </footer>`
 
 export const halaman = ({ judul, desc, aktif, isi, beranda = false, kaki = true, kelas = '', og = 'lanskap', bar = '' }) => `<!DOCTYPE html>

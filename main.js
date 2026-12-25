@@ -179,6 +179,10 @@
   if (lenis) lenis.on('scroll', ({ scroll, velocity }) => onScroll(scroll, velocity));
   else window.addEventListener('scroll', () => onScroll(window.scrollY), { passive: true });
 
+  // di ujung halaman navigasi mengapung menepi, supaya tidak menutupi tulisan Desa Sogan
+  const tulisan = $('.wordmark');
+  if (tulisan) new IntersectionObserver(([e]) => document.body.classList.toggle('di-ujung', e.isIntersecting), { threshold: 0.2 }).observe(tulisan);
+
   /* ---------- Rotating word ---------- */
   (() => {
     if (!$('[data-rotator]')) return;
@@ -723,7 +727,7 @@
 
     }
     // wordmark
-    if ($('.wordmark')) gsap.fromTo('.wordmark__text', { yPercent: 45, filter: 'blur(18px)', backgroundPosition: '50% 0%' }, { yPercent: 0, filter: 'blur(6px)', backgroundPosition: '50% 100%', ease: 'none', scrollTrigger: { trigger: '.wordmark', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+    if ($('.wordmark')) gsap.fromTo('.wordmark__isi', { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.wordmark', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
     // nav colour on dark panels
     window.addEventListener('load', () => ScrollTrigger.refresh());

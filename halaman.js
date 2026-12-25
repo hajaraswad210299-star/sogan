@@ -196,7 +196,7 @@
       }
     }
     const terang = $('[data-terang]');
-    if (terang && gerak && window.SplitText) SplitText.create(terang, { type: 'words', onSplit: (s) => gsap.fromTo(s.words, { color: '#b9b8ac' }, { color: '#0e1a13', stagger: 0.05, ease: 'none', scrollTrigger: { trigger: terang, start: 'top 80%', end: 'bottom 45%', scrub: true } }) });
+    if (terang && gerak && window.SplitText) SplitText.create(terang, { type: 'words', onSplit: (s) => gsap.fromTo(s.words, { opacity: 0.28 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: terang, start: 'top 80%', end: 'bottom 45%', scrub: true } }) });
     if (gerak && $('[data-tonggak]')) {
       gsap.from('.tonggak__garis i', { scaleX: 0, transformOrigin: 'left', ease: 'none', scrollTrigger: { trigger: '[data-tonggak]', start: 'top 80%', end: 'top 30%', scrub: 0.6 } });
       gsap.from('.tonggak__k', { y: 60, opacity: 0, duration: 1.2, stagger: 0.12, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '[data-tonggak]', start: 'top 75%' } });

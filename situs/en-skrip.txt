@@ -4,7 +4,6 @@ Pakai ’ (bukan tanda petik lurus) untuk apostrof.
 
 # main.js
 `Tautan ${a.dataset.segera} segera dipasang.` ⇒ `The ${a.dataset.segera} link is coming soon.`
-=== 'Mode gelap') toast('Mode gelap segera hadir.') ⇒ === 'Dark mode') toast('Dark mode is coming soon.')
 let ke = '/wisata'; ⇒ let ke = '/en/wisata';
 { ke = '/wisata/kegiatan'; ⇒ { ke = '/en/wisata/kegiatan';
 ke = '/kuliner'; ⇒ ke = '/en/kuliner';

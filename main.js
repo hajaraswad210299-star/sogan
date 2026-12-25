@@ -146,11 +146,26 @@
     menuBtns.forEach((b) => b.addEventListener('click', () => links.forEach((a) => { const i = new Image(); i.src = a.dataset.preview; }), { once: true }));
   })();
 
-  // theme toggle (visual — dark mode not built yet)
+  /* ---------- Tema terang / gelap: diingat di perangkat, dipasang sebelum cat pertama oleh skrip di <head> ---------- */
+  const temaKini = () => (akar.dataset.tema === 'gelap' ? 'gelap' : 'terang');
+  const segarTema = () => $$('.theme__opt').forEach((o) => { const on = o.dataset.temaKe === temaKini(); o.classList.toggle('is-active', on); o.setAttribute('aria-pressed', on); });
+  const pasangTema = (v) => { if (v === 'gelap') akar.dataset.tema = 'gelap'; else delete akar.dataset.tema; segarTema(); };
+  const bacaTema = () => { try { return localStorage.getItem('sogan-tema'); } catch { return null; } };
   $$('.theme__opt').forEach((b) => b.addEventListener('click', () => {
-    $$('.theme__opt').forEach((o) => { o.classList.toggle('is-active', o === b); o.setAttribute('aria-pressed', o === b); });
-    if (b.getAttribute('aria-label') === 'Mode gelap') toast('Mode gelap segera hadir.');
+    const v = b.dataset.temaKe;
+    if (v === temaKini()) return;
+    try { localStorage.setItem('sogan-tema', v); } catch { /* mode privat */ }
+    if (reduced || !document.startViewTransition) { pasangTema(v); return; }
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const jari = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    akar.classList.add('ganti-tema');
+    const t = document.startViewTransition(() => pasangTema(v));
+    t.ready.then(() => akar.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${jari}px at ${x}px ${y}px)`] }, { duration: 750, easing: 'cubic-bezier(.65, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+    t.finished.catch(() => {}).then(() => akar.classList.remove('ganti-tema'));
   }));
+  segarTema();
+  window.addEventListener('storage', (e) => { if (e.key === 'sogan-tema') pasangTema(e.newValue); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) pasangTema(bacaTema()); });
 
   /* ---------- Bahasa: tautan ke halaman yang sama dalam bahasa lain, saringan yang sedang dipakai ikut ---------- */
   $$('.lang__opt').forEach((a) => a.addEventListener('click', (e) => {

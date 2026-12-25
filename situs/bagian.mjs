@@ -45,7 +45,7 @@ const nav = (aktif) => `
     <button class="fnav__burger glass" type="button" data-menu-open aria-expanded="false" aria-controls="menu" aria-label="Buka semua menu"><img src="/assets/icon-navigation.svg" width="20" height="20" alt="" /></button>
     ${rencana({ nada: 'light', kelas: 'fnav__rencana' })}
   </nav>
-  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Semua menu" aria-hidden="true" inert>
+  <div class="menu" id="menu" data-lenis-prevent role="dialog" aria-modal="true" aria-label="Semua menu" aria-hidden="true" inert>
     <header class="menu__head">${logo('light')}
       <div class="nav__seg glass menu__seg">${item(aktif)}<span class="nav__div" aria-hidden="true"></span><button class="menu__close" type="button" data-menu-close>Tutup <img src="/assets/icon-dismiss.svg" width="18" height="18" alt="" /></button></div>
       <div class="nav__actions">${bahasa}${rencana({ nada: 'light' })}</div>
@@ -59,7 +59,7 @@ const nav = (aktif) => `
     </div>
     <footer class="menu__bottom">
       ${rencana({ nada: 'light', kelas: 'menu__rencana' })}
-      <div class="theme glass" role="group" aria-label="Tema"><button type="button" class="theme__opt is-active" aria-pressed="true" aria-label="Mode terang"><img src="/assets/icon-sunny.svg" width="20" height="20" alt="" /></button><button type="button" class="theme__opt" aria-pressed="false" aria-label="Mode gelap"><img src="/assets/icon-moon.svg" width="20" height="20" alt="" /></button></div>
+      <div class="theme glass" role="group" aria-label="Tema"><button type="button" class="theme__opt is-active" data-tema-ke="terang" aria-pressed="true" aria-label="Mode terang"><img src="/assets/icon-sunny.svg" width="20" height="20" alt="" /></button><button type="button" class="theme__opt" data-tema-ke="gelap" aria-pressed="false" aria-label="Mode gelap"><img src="/assets/icon-moon.svg" width="20" height="20" alt="" /></button></div>
       <div class="menu__contact"><a ${wa('Halo Pokdarwis Sogan, saya mau tanya soal kunjungan.')}>WhatsApp pengelola</a><span>Wates, Kulon Progo</span><a href="#" data-segera="Instagram">Instagram</a></div>
     </footer>
   </div>`
@@ -119,6 +119,7 @@ export const halaman = ({ judul, desc, aktif, isi, beranda = false, kaki = true,
   <script>
   // Layar pembuka "sogan.": tampil sejak cat pertama saat pindah halaman atau kunjungan baru, tidak saat tombol kembali.
   (function (d, s, n, p) {
+    try { if (localStorage.getItem('sogan-tema') === 'gelap') d.dataset.tema = 'gelap'; } catch (e) {}
     try { s = JSON.parse(sessionStorage.getItem('sogan-pindah')); sessionStorage.removeItem('sogan-pindah'); } catch (e) {}
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     n = (performance.getEntriesByType('navigation')[0] || {}).type;
